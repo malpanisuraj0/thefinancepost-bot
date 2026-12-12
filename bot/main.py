@@ -52,11 +52,21 @@ def list_accounts(token: str | None) -> None:
     if need - set(granted):
         print("MISSING permissions:", ", ".join(sorted(need - set(granted))), "-> regenerate the token with these ticked")
     found = False
-    ok, pages = get("me/accounts", fields="name,instagram_business_account{id,username}")
+    ok, pages = get("me/accounts", fields="id,name,access_token,instagram_business_account{id,username},"
+                                         "connected_instagram_account{id,username}")
     for page in pages.get("data", []):
-        ig = page.get("instagram_business_account") or {}
         found = True
-        print(f"Page: {page['name']:<30} IG @{ig.get('username', '-'):<25} IG user id: {ig.get('id', 'not linked to this Page')}")
+        ig = page.get("instagram_business_account") or page.get("connected_instagram_account") or {}
+        if not ig and page.get("access_token"):  # some setups only expose the link to the Page's own token
+            r = requests.get(f"{GRAPH}/{page['id']}", timeout=30, params={
+                "access_token": page["access_token"],
+                "fields": "instagram_business_account{id,username},connected_instagram_account{id,username}"})
+            if r.ok:
+                ig = r.json().get("instagram_business_account") or r.json().get("connected_instagram_account") or {}
+        print(f"Page: {page['name']} (page id {page['id']})  ->  IG @{ig.get('username', '-')}  "
+              f"IG user id: {ig.get('id', 'NOT LINKED to this Page')}")
+        if ig.get("id"):
+            print(f"\n>>> Save this as the GitHub secret IG_USER_ID_FINANCE:  {ig['id']}\n")
     ok, biz = get("me/businesses", fields="id,name")
     for b in biz.get("data", []):
         print(f"Business portfolio: {b['name']} (id {b['id']})")
