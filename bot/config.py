@@ -48,6 +48,8 @@ class Channel:
     reel_delay_minutes: int = 0
     voice_pace: float = 1.12              # trending reels talk fast
     tts_voice: str = "hi-IN-MadhurNeural" # free edge-tts voice (hi-IN-SwaraNeural = female)
+    elevenlabs_voice_id: str = "21m00Tcm4TlvDq8ikWAM"   # used only if ELEVENLABS_API_KEY is set
+    require_voice: bool = True            # never post a silent reel
     trending_audio: bool = True           # attach a trending Instagram sound under the voice
     trending_audio_volume: int = 18       # 1-100, keep low so the voice stays clear
     trending_audio_query: str = ""        # empty = Instagram's trending list

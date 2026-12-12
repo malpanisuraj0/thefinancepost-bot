@@ -309,6 +309,9 @@ def build_reel(scenes: list[dict], ch: Channel, out: Path, use_tts: bool = True,
     enc.stdin.close()
     if enc.wait() != 0:
         raise RuntimeError("ffmpeg encode failed")
-    log.info("reel: %s (%.1fs, %d scenes, voice=%s, local music=%s)", out.name, total, len(scenes),
-             any(voices), bool(with_music and _music_track()))
+    voiced = sum(1 for v in voices if v)
+    log.info("reel: %s (%.1fs, %d scenes, voiced %d/%d via %s, local music=%s)", out.name, total, len(scenes),
+             voiced, len(scenes), ",".join(sorted(voice.used)) or "none", bool(with_music and _music_track()))
+    if ch.require_voice and use_tts and voiced < len([s for s in scenes if s.get("vo")]):
+        raise RuntimeError(f"voiceover missing on {len(scenes) - voiced} scene(s) - refusing to post a silent reel")
     return out

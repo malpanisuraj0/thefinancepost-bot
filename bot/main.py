@@ -132,7 +132,11 @@ def main(argv=None) -> int:
                        caption=copy.get("outro_caption") or copy.get("outro_vo", "")))
     # When a trending Instagram sound gets attached at publish time, keep the local music out of the mix
     trending = ch.trending_audio and "reel" in ch.publish and not args.dry_run
-    reel_path = build_reel(scenes, ch, out / "reel.mp4", use_tts=not args.no_tts, with_music=not trending)
+    try:
+        reel_path = build_reel(scenes, ch, out / "reel.mp4", use_tts=not args.no_tts, with_music=not trending)
+    except RuntimeError as e:
+        log.error("reel skipped: %s", e)
+        reel_path = None
     caption = build_caption(ch, copy, final, date_label)
     (out / "caption.txt").write_text(caption, encoding="utf-8")
     (out / "manifest.json").write_text(json.dumps({"copy": copy, "reels": final}, indent=1, ensure_ascii=False, default=str))
@@ -149,7 +153,7 @@ def main(argv=None) -> int:
             urls = storage.upload(carousel, today.strftime("%Y-%m-%d"))
             results["carousel"] = g.publish_carousel(urls, caption)
             log.info("carousel published: %s", results["carousel"])
-        if "reel" in ch.publish:
+        if "reel" in ch.publish and reel_path:
             if results and ch.reel_delay_minutes:
                 log.info("waiting %d min before posting the reel", ch.reel_delay_minutes)
                 time.sleep(ch.reel_delay_minutes * 60)

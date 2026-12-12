@@ -3,6 +3,7 @@ PyYAML>=6.0
 Pillow>=10.0
 numpy>=1.26
 opencv-python-headless>=4.9   # reel frame compositing
-edge-tts>=6.1        # free neural TTS for the reel voiceover (optional - falls back to music only)
+edge-tts>=6.1        # free neural TTS for the reel voiceover
+gTTS>=2.5            # last-resort free Hindi voice
 faster-whisper>=1.0  # local transcription fallback when no GROQ/OPENAI key
 boto3>=1.34          # only needed if MEDIA_STORAGE=s3
