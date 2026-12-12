@@ -3,7 +3,8 @@ id: finance
 display_name: "The Finance Post"
 ig_handle: "thefinancepost.in"         # the Instagram username of THIS channel's account
 tagline: "Finance reels ka daily roundup"
-ig_user_id_env: IG_USER_ID_FINANCE     # GitHub secret holding this account's IG user id
+ig_user_id_env: IG_USER_ID_FINANCE     # optional secret; overrides the value below
+ig_user_id_value: "17841433508806454"  # @thefinancepost.in (linked to Page 1562646350257980)
 access_token_env: META_ACCESS_TOKEN    # one System User token can serve all channels
 accent: "#22C55E"
 accent_2: "#0EA5E9"

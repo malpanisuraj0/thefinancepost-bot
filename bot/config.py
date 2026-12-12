@@ -32,6 +32,7 @@ class Channel:
     ig_handle: str
     watchlist: list[str]
     ig_user_id_env: str = "IG_USER_ID"
+    ig_user_id_value: str = ""            # the IG user id is not secret; set it here or via the env/secret
     access_token_env: str = "META_ACCESS_TOKEN"
     tagline: str = "Daily Reel Roundup"
     accent: str = "#22C55E"
@@ -61,7 +62,7 @@ class Channel:
 
     @property
     def ig_user_id(self) -> str | None:
-        return env(self.ig_user_id_env)
+        return env(self.ig_user_id_env) or (str(self.ig_user_id_value) or None)
 
     @property
     def access_token(self) -> str | None:
