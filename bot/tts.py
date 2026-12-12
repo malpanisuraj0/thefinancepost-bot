@@ -48,10 +48,18 @@ def _elevenlabs(text: str, ch: Channel, out: Path) -> bool:
 
 
 def _edge(text: str, ch: Channel, out: Path) -> bool:
+    import time
     import edge_tts
     rate = f"{int(round((ch.voice_pace - 1) * 100)):+d}%"
-    asyncio.run(edge_tts.Communicate(text, ch.tts_voice, rate=rate).save(str(out)))
-    return out.exists() and out.stat().st_size > 1000
+    for attempt in range(3):
+        try:
+            asyncio.run(edge_tts.Communicate(text, ch.tts_voice, rate=rate).save(str(out)))
+            return out.exists() and out.stat().st_size > 1000
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(2 * (attempt + 1))
+    return False
 
 
 def _gtts(text: str, ch: Channel, out: Path) -> bool:

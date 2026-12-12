@@ -240,9 +240,14 @@ def build_reel(scenes: list[dict], ch: Channel, out: Path, use_tts: bool = True,
     voice = Voice(ch, enabled=use_tts)
     accent = hex2rgb(ch.accent)
 
+    lengths = [voice.say(s["vo"], work / f"vo_{i:02d}.mp3") for i, s in enumerate(scenes)]
+    if len(voice.used) > 1:  # a provider died mid-reel: re-record every line with the one still working
+        log.info("re-recording all lines with %s so the reel has one consistent voice", voice.providers[0])
+        voice.used = set()
+        lengths = [voice.say(s["vo"], work / f"vo_{i:02d}.mp3") for i, s in enumerate(scenes)]
     voices, durs = [], []
     for i, s in enumerate(scenes):
-        length = voice.say(s["vo"], work / f"vo_{i:02d}.mp3")
+        length = lengths[i]
         voices.append(work / f"vo_{i:02d}.mp3" if length else None)
         n_words = len((s.get("caption") or "").split())
         speak = length if length else max(1.6, n_words * 0.34)
