@@ -1,0 +1,6 @@
+out/
+state/
+__pycache__/
+*.pyc
+.env
+assets/music/_*

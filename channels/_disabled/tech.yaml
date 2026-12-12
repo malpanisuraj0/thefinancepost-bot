@@ -1,0 +1,28 @@
+# ── Channel: Tech / AI creators ─────────────────────────────────────────────
+id: tech
+display_name: "AI Scroll"
+ig_handle: "aiscroll.daily"
+tagline: "Tech aur AI reels, daily"
+ig_user_id_env: IG_USER_ID_TECH
+access_token_env: META_ACCESS_TOKEN
+accent: "#8B5CF6"
+accent_2: "#06B6D4"
+lookback_hours: 26
+top_n: 7
+max_per_creator: 1
+min_views: 20000
+number_style: indian
+publish: [carousel, reel]
+reel_delay_minutes: 0
+tts_voice: hi-IN-MadhurNeural
+music_volume: 0.12
+show_avatars: true
+transcribe: true
+whisper_model: small
+content_rules: |
+  - Skip pure affiliate-link / "comment LINK" promo reels and giveaways.
+  - Don't repeat unverified product claims as fact - attribute to the creator.
+disclaimer: "Creators ke public reels ka summary. Credit original creators ko."
+hashtags: [ai, artificialintelligence, tech, techindia, gadgets, chatgpt, coding, startups, techreels]
+watchlist:
+  - add_creator_handle_here

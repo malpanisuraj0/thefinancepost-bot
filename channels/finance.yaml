@@ -1,0 +1,39 @@
+# ── Channel: Indian finance / markets creators ─────────────────────────────
+id: finance
+display_name: "The Finance Post"
+ig_handle: "thefinancepost.in"         # the Instagram username of THIS channel's account
+tagline: "Finance reels ka daily roundup"
+ig_user_id_env: IG_USER_ID_FINANCE     # GitHub secret holding this account's IG user id
+access_token_env: META_ACCESS_TOKEN    # one System User token can serve all channels
+accent: "#22C55E"
+accent_2: "#0EA5E9"
+
+lookback_hours: 26        # reels posted in the last N hours are eligible
+top_n: 7                  # 1-8 (carousel = cover + N + outro <= 10)
+max_per_creator: 1
+min_views: 20000
+number_style: indian      # 48L, 1.2Cr
+
+publish: [carousel, reel]
+reel_delay_minutes: 0     # e.g. 120 to post the reel 2h after the carousel
+tts_voice: hi-IN-MadhurNeural   # edge-tts voice; en-IN-PrabhatNeural for Roman Hinglish
+music_volume: 0.12
+show_avatars: true
+transcribe: true          # key highlight from what the creator says (needs GROQ_API_KEY, or local whisper)
+whisper_model: small
+
+content_rules: |
+  - This channel reports on finance content. Do NOT repeat specific buy/sell/hold calls, target prices,
+    "multibagger" claims or promised returns. Summarise the TOPIC and the creator's general point only.
+  - The highlight must never be a specific buy/sell call or target price - pick the reasoning or principle instead.
+  - If a reel is primarily a stock tip, F&O trade call, paid-course/Telegram promo, or crypto pump, set skip=true.
+disclaimer: >
+  Ye page creators ke public reels ka news-style summary hai. Investment advice nahi hai.
+  Original views creators ke apne hain.
+
+hashtags: [personalfinance, investing, stockmarketindia, mutualfunds, finance, moneytips, paisa, sharemarket, financeindia, reelsindia]
+
+# Public Creator/Business accounts only (Business Discovery can't read personal accounts).
+# Run:  python -m bot.main --channel finance --check   to see which handles work.
+watchlist:
+  - add_creator_handle_here

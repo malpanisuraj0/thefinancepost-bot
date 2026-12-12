@@ -1,0 +1,28 @@
+# ── Channel: Indian creators overall (comedy, food, travel, lifestyle) ──────
+id: creators
+display_name: "Reel Report India"
+ig_handle: "reelreport.india"
+tagline: "Aaj Instagram pe kya chala"
+ig_user_id_env: IG_USER_ID_CREATORS
+access_token_env: META_ACCESS_TOKEN
+accent: "#F97316"
+accent_2: "#EC4899"
+lookback_hours: 26
+top_n: 7
+max_per_creator: 1
+min_views: 100000
+number_style: indian
+publish: [carousel, reel]
+reel_delay_minutes: 0
+tts_voice: hi-IN-SwaraNeural
+music_volume: 0.14
+show_avatars: true
+transcribe: true
+whisper_model: small
+content_rules: |
+  - Skip reels that are paid promotions, giveaways, or that mock a private individual.
+  - Skip anything sexual, violent, or about tragedies - this is a light, fun roundup.
+disclaimer: "Sabhi reels ka credit original creators ko. Ye page sirf news-style summary share karta hai."
+hashtags: [reelsindia, trendingreels, indiancreators, viralreels, instareels, desi, comedy, foodie, travelindia]
+watchlist:
+  - add_creator_handle_here
