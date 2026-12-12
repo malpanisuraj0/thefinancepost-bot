@@ -31,19 +31,47 @@ log = logging.getLogger("bot")
 
 
 def list_accounts(token: str | None) -> None:
+    """Diagnose a token: who it is, what it may do, which Pages / IG accounts it can reach."""
     import requests
-    r = requests.get(f"{GRAPH}/me/accounts", timeout=30, params={
-        "access_token": token, "fields": "name,instagram_business_account{id,username}"})
-    if not r.ok:
-        print(f"Token check FAILED ({r.status_code}): {r.json().get('error', {}).get('message', r.text[:200])}")
-        print("Make sure META_ACCESS_TOKEN is a Facebook-Login (system user / page) token, not an Instagram-Login token.")
+
+    def get(path, **params):
+        r = requests.get(f"{GRAPH}/{path}", timeout=30, params={"access_token": token, **params})
+        body = r.json() if r.headers.get("content-type", "").startswith(("application/json", "text/javascript")) else {}
+        return r.ok, body
+
+    ok, me = get("me", fields="id,name")
+    if not ok:
+        print(f"Token check FAILED: {me.get('error', {}).get('message', me)}")
+        print("Make sure META_ACCESS_TOKEN is a Facebook-Login (system user) token starting with EAA.")
         return
-    pages = r.json().get("data", [])
-    if not pages:
-        print("Token works but sees no Facebook Pages. Assign the Page + IG account to the system user, then regenerate the token.")
-    for page in pages:
+    print(f"Token belongs to: {me.get('name')} (id {me.get('id')})")
+    ok, perms = get("me/permissions")
+    granted = sorted(p["permission"] for p in perms.get("data", []) if p.get("status") == "granted")
+    need = {"instagram_basic", "instagram_content_publish", "pages_read_engagement", "pages_show_list", "business_management"}
+    print("Permissions granted:", ", ".join(granted) or "none")
+    if need - set(granted):
+        print("MISSING permissions:", ", ".join(sorted(need - set(granted))), "-> regenerate the token with these ticked")
+    found = False
+    ok, pages = get("me/accounts", fields="name,instagram_business_account{id,username}")
+    for page in pages.get("data", []):
         ig = page.get("instagram_business_account") or {}
-        print(f"Page: {page['name']:<30}  IG @{ig.get('username', '-'):<25} IG user id: {ig.get('id', 'not linked')}")
+        found = True
+        print(f"Page: {page['name']:<30} IG @{ig.get('username', '-'):<25} IG user id: {ig.get('id', 'not linked to this Page')}")
+    ok, biz = get("me/businesses", fields="id,name")
+    for b in biz.get("data", []):
+        print(f"Business portfolio: {b['name']} (id {b['id']})")
+        for edge in ("owned_pages", "client_pages"):
+            _, op = get(f"{b['id']}/{edge}", fields="name,instagram_business_account{id,username}")
+            for page in op.get("data", []):
+                ig = page.get("instagram_business_account") or {}
+                found = True
+                print(f"  Page in portfolio: {page['name']:<28} IG @{ig.get('username', '-')}  IG user id: {ig.get('id', 'not linked')}")
+        _, igs = get(f"{b['id']}/instagram_accounts", fields="id,username")
+        for a in igs.get("data", []):
+            print(f"  IG account in portfolio: @{a.get('username')} (id {a.get('id')}) - note: use the IG user id shown next to a Page above")
+    if not found:
+        print("No Pages visible. In Business settings -> System users -> financepost-bot -> Assign assets: give the Page "
+              "Full control, then click Generate token again (assets added after a token was made need a new token).")
 
 
 def main(argv=None) -> int:
