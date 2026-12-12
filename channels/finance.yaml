@@ -36,29 +36,20 @@ hashtags: [personalfinance, investing, stockmarketindia, mutualfunds, finance, m
 
 # Public Creator/Business accounts only (Business Discovery can't read personal accounts).
 # Run:  python -m bot.main --channel finance --check   to see which handles work.
-# Starter list compiled from public creator lists - verified by the check run; add/remove freely.
+# Verified via Business Discovery on 13 Dec 2026 (22 handles). Add more - aim for 50+.
 watchlist:
   - financewithsharan
   - iamnehanagar
   - ankurwarikoo
   - ca_rachanaranade
-  - ca_rachana_ranade
   - pranjalkamra
-  - pranjal.kamra
-  - akshat.shrivastava
   - marketians
-  - manish_ag_finance
   - rochit__singh
   - sajalgoell
   - abhishekkarofficial
-  - grow.onspot
   - therakeshbansal
-  - financewithharish
   - stockburner_official
   - a_k_mandhan
-  - tradingcafeindia
-  - ketanmaliofficial
-  - stocktalk99
   - dharam151
   - pushkarrajthakur
   - assetyogi
