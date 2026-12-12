@@ -8,7 +8,11 @@ Percentiles make it robust to a few mega-creators dominating raw view counts.
 """
 from __future__ import annotations
 
+import logging
+
 from .config import Channel
+
+log = logging.getLogger(__name__)
 
 
 def _pct_rank(values: list[float]) -> list[float]:
@@ -61,4 +65,6 @@ def rank(reels: list[dict], ch: Channel, exclude_ids: set[str] = frozenset(), li
             break
     for i, r in enumerate(picked, 1):
         r["rank"] = i
+        log.info("rank %d  @%-22s score %.3f  views %-9s age %5.1fh  breakout %s", i, r["username"], r["score"],
+                 int(r["views_eff"]), r["age_h"], r.get("breakout"))
     return picked
