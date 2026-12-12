@@ -61,7 +61,7 @@ META_ACCESS_TOKEN=xxx python -m bot.main --channel finance --list-accounts
 | Secret | Value |
 |---|---|
 | `META_ACCESS_TOKEN` | the system-user token |
-| `ANTHROPIC_API_KEY` | for the Hinglish copy (about ₹1–3/day per channel); without it you get plain template text |
+| `ANTHROPIC_API_KEY` | optional: Claude writes the best Hinglish copy, but needs prepaid API credits (separate from a Claude subscription). Without it the copy is written free on Groq |
 | `GROQ_API_KEY` | **recommended:** transcribes reel audio for the key highlights. Free tier at console.groq.com, no card needed |
 | `IG_USER_ID_FINANCE` | the numeric IG user id of @thefinancepost.in (run the workflow in **check** mode to see it) |
 | `IG_USER_ID_FINANCE` | IG user id of the finance account |

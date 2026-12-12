@@ -99,6 +99,42 @@ def _call_claude(ch: Channel, reels: list[dict]) -> dict:
     return json.loads(m.group(0))
 
 
+GROQ_PREFERRED = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b"]
+
+
+def _groq_model(key: str) -> str:
+    """Groq's free-tier catalogue changes; pick the best model that is live right now."""
+    r = requests.get("https://api.groq.com/openai/v1/models", timeout=30, headers={"Authorization": f"Bearer {key}"})
+    r.raise_for_status()
+    live = [m["id"] for m in r.json().get("data", [])]
+    for m in GROQ_PREFERRED:
+        if m in live:
+            return m
+    chat = [m for m in live if not any(x in m for x in ("whisper", "tts", "guard", "orpheus", "playai"))]
+    if not chat:
+        raise RuntimeError("no Groq chat model available")
+    return chat[0]
+
+
+def _call_groq(ch: Channel, reels: list[dict]) -> dict:
+    """Free option: same prompt on Groq's free tier (OpenAI-compatible API)."""
+    key = env("GROQ_API_KEY")
+    system = SYSTEM.format(rules=("Channel rules:\n" + ch.content_rules.strip()) if ch.content_rules else "",
+                           vo_style=_vo_style(ch))
+    model = os.environ.get("GROQ_LLM_MODEL") or _groq_model(key)
+    log.info("writing copy with Groq model %s", model)
+    r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=180,
+                      headers={"Authorization": f"Bearer {key}"},
+                      json={"model": model, "temperature": 0.6, "max_tokens": 6000,
+                            "response_format": {"type": "json_object"},
+                            "messages": [{"role": "system", "content": system},
+                                         {"role": "user", "content": SCHEMA_HINT + "\n\nToday's ranked reels:\n" + _payload(reels, ch)}]})
+    r.raise_for_status()
+    text = r.json()["choices"][0]["message"]["content"]
+    m = re.search(r"\{.*\}", text, re.S)
+    return json.loads(m.group(0))
+
+
 def _fallback(ch: Channel, reels: list[dict]) -> dict:
     items = []
     for r in reels:
@@ -126,14 +162,16 @@ def _fallback(ch: Channel, reels: list[dict]) -> dict:
 
 def write_copy(ch: Channel, candidates: list[dict]) -> tuple[dict, list[dict]]:
     """Returns (copy, final_reels). Skipped reels are dropped and later candidates backfill."""
-    if env("ANTHROPIC_API_KEY"):
-        try:
-            copy = _call_claude(ch, candidates)
-        except Exception as e:  # never let copywriting kill the daily post
-            log.error("LLM failed (%s) - using template copy", e)
-            copy = _fallback(ch, candidates)
-    else:
-        log.info("ANTHROPIC_API_KEY not set - using template copy")
+    copy = None
+    # Claude if a key is set (best Hinglish), else Groq's free tier, else plain templates
+    for name, key, fn in (("Claude", "ANTHROPIC_API_KEY", _call_claude), ("Groq", "GROQ_API_KEY", _call_groq)):
+        if copy is None and env(key):
+            try:
+                copy = fn(ch, candidates)
+            except Exception as e:  # never let copywriting kill the daily post
+                log.error("%s copywriting failed (%s) - trying next option", name, e)
+    if copy is None:
+        log.warning("no LLM available - using template copy")
         copy = _fallback(ch, candidates)
 
     by_id = {it["id"]: it for it in copy.get("items", [])}
