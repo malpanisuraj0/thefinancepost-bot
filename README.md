@@ -113,6 +113,9 @@ Alternatively, keep the code private and push media to a separate public repo wi
 - **Hidden likes:** if a creator hides likes, the card shows "hidden". If `view_count` is missing, views are estimated from likes and marked `VIEWS*`.
 - **A day is skipped automatically** when fewer than 3 reels qualify. When that happens, grow the watchlist or lower `min_views`.
 
+## Rate limits & hourly collection
+Meta caps a development-mode app at roughly 200 Graph calls per rolling hour. An hourly `collect` run walks the watchlist in slices (max 120 lookups, stops at 70% usage) and caches recent reels in the `media-<channel>` branch state; leftover budget continues creator discovery. The 7 pm `post` run re-checks only the creators behind the top ~45 candidates, then posts.
+
 ## Repo layout
 ```
 bot/main.py        pipeline + CLI (--mock, --dry-run, --check, --list-accounts)
