@@ -46,6 +46,7 @@ class Channel:
     content_rules: str = ""
     disclaimer: str = ""
     publish: list[str] = field(default_factory=lambda: ["carousel", "reel"])
+    exclude_posted: bool = True           # skip reels featured on earlier days
     reel_delay_minutes: int = 0
     voice_pace: float = 1.12              # trending reels talk fast
     tts_voice: str = "hi-IN-MadhurNeural" # free edge-tts voice (hi-IN-SwaraNeural = female)

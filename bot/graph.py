@@ -115,14 +115,19 @@ class Graph:
             if (a.get("duration_in_ms") or 0) >= min_ms:
                 log.info("trending audio: %s - %s", a.get("title"), a.get("display_artist"))
                 return a
+        log.info("no usable trending audio returned (%d results) - posting with our own audio", len(data))
         return None
 
     def publish_reel(self, video_path: Path, caption: str, thumb_offset_ms: int = 600,
-                     audio: dict | None = None, audio_volume: int = 18) -> str:
+                     audio: dict | None = None, audio_volume: int = 18, video_url: str | None = None) -> str:
         """Resumable upload straight from disk. Optional trending audio sits under our voiceover."""
         import json as _json
-        data = {"media_type": "REELS", "upload_type": "resumable", "caption": caption,
+        data = {"media_type": "REELS", "caption": caption,
                 "share_to_feed": "true", "thumb_offset": str(thumb_offset_ms)}
+        if video_url:
+            data["video_url"] = video_url      # Meta fetches the file itself (same route as carousel images)
+        else:
+            data["upload_type"] = "resumable"  # we push the bytes to rupload.facebook.com
         if audio:
             data["audio_configuration"] = _json.dumps({"audio_id": audio["audio_id"],
                                                        "audio_volume": audio_volume, "video_volume": 100})
@@ -132,15 +137,17 @@ class Graph:
             if not audio:
                 raise
             log.warning("attaching trending audio failed (%s) - retrying without it", e)
-            return self.publish_reel(video_path, caption, thumb_offset_ms, audio=None)
+            return self.publish_reel(video_path, caption, thumb_offset_ms, audio=None, video_url=video_url)
         cid = c["id"]
-        upload_uri = c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{GRAPH_VERSION}/{cid}"
-        data = Path(video_path).read_bytes()
-        r = self.s.post(upload_uri, data=data, timeout=600, headers={
-            "Authorization": f"OAuth {self.token}", "offset": "0", "file_size": str(len(data)),
-        })
-        if r.status_code >= 400:
-            raise GraphError(f"reel upload failed {r.status_code}: {r.text[:300]}")
+        if not video_url:
+            upload_uri = c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{GRAPH_VERSION}/{cid}"
+            data = Path(video_path).read_bytes()
+            r = self.s.post(upload_uri, data=data, timeout=600, headers={
+                "Authorization": f"OAuth {self.token}", "offset": "0", "file_size": str(len(data)),
+                "Content-Type": "application/octet-stream",
+            })
+            if r.status_code >= 400:
+                raise GraphError(f"reel upload failed {r.status_code}: {r.text[:300]}")
         self._wait_ready(cid, timeout_s=900)
         return self._publish(cid)
 

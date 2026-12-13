@@ -15,7 +15,8 @@ max_per_creator: 1
 min_views: 20000
 number_style: indian      # 48L, 1.2Cr
 
-publish: [carousel, reel]
+publish: [reel]            # TEMP: one-off reel-only rerun for 13 Dec
+exclude_posted: false      # TEMP
 reel_delay_minutes: 0     # e.g. 120 to post the reel 2h after the carousel
 tts_voice: hi-IN-MadhurNeural   # edge-tts voice; en-IN-PrabhatNeural for Roman Hinglish
 music_volume: 0.12

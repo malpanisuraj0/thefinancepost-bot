@@ -119,7 +119,8 @@ def main(argv=None) -> int:
     if failed:
         log.warning("%d handles failed Business Discovery: %s", len(failed), ", ".join(failed[:20]))
 
-    candidates = rank(reels, ch, exclude_ids=set(state["posted_ids"]), limit=ch.top_n + 4)
+    exclude = set(state["posted_ids"]) if ch.exclude_posted else set()
+    candidates = rank(reels, ch, exclude_ids=exclude, limit=ch.top_n + 4)
     if len(candidates) < MIN_ITEMS:
         log.warning("only %d eligible reels - skipping today's post (grow the watchlist or lower min_views)", len(candidates))
         return 0
@@ -168,7 +169,13 @@ def main(argv=None) -> int:
                 log.info("waiting %d min before posting the reel", ch.reel_delay_minutes)
                 time.sleep(ch.reel_delay_minutes * 60)
             audio = g.pick_trending_audio(ch.trending_audio_query, min_ms=10_000) if ch.trending_audio else None
-            results["reel"] = g.publish_reel(reel_path, caption, audio=audio, audio_volume=ch.trending_audio_volume)
+            try:
+                results["reel"] = g.publish_reel(reel_path, caption, audio=audio, audio_volume=ch.trending_audio_volume)
+            except Exception as e:
+                log.warning("direct reel upload failed (%s) - retrying via hosted video_url", str(e)[:160])
+                vurl = storage.upload([reel_path], today.strftime("%Y-%m-%d") + "-reel")[0]
+                results["reel"] = g.publish_reel(reel_path, caption, audio=audio,
+                                                 audio_volume=ch.trending_audio_volume, video_url=vurl)
             if audio:
                 results["audio"] = f"{audio.get('title')} - {audio.get('display_artist', '')}".strip(" -")
             log.info("reel published: %s", results["reel"])
