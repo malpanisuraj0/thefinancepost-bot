@@ -2,7 +2,8 @@ name: daily-roundup
 
 on:
   schedule:
-    - cron: "20 13 * * *"        # 18:50 IST start -> posts land ~7 pm IST (build takes ~8-10 min; GitHub cron can lag a few min)
+    - cron: "20 13 * * *"          # POST: 18:50 IST start -> posts land ~7 pm IST
+    - cron: "7 0-12,14-23 * * *"   # COLLECT: hourly, caches creators' reels within Meta's ~200 calls/hour cap
   workflow_dispatch:
     inputs:
       channel:
@@ -11,7 +12,7 @@ on:
       mode:
         description: "check = verify token/IG/watchlist | preview = sample reel+carousel with real voice (artifact) | dry_run = real data, no posting | post = publish"
         type: choice
-        options: [check, preview, dry_run, post]
+        options: [check, collect, preview, dry_run, post]
         default: check
 
 permissions:
@@ -81,12 +82,16 @@ jobs:
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
         run: |
           ch="--channel ${{ matrix.channel }}"
-          mode="${{ github.event.inputs.mode || 'post' }}"   # the daily cron always posts
+          mode="${{ github.event.inputs.mode }}"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "${{ github.event.schedule }}" = "20 13 * * *" ]; then mode=post; else mode=collect; fi
+          fi
           case "$mode" in
             check)
               echo "== Pages / Instagram accounts this token can see =="; python -m bot.main $ch --list-accounts
               echo; echo "== Watchlist handles =="; python -m bot.main $ch --check ;;
             preview) python -m bot.main $ch --mock ;;
+            collect) python -m bot.main $ch --collect ;;
             dry_run) python -m bot.main $ch --dry-run ;;
             post)    python -m bot.main $ch ;;
           esac

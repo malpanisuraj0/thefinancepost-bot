@@ -89,7 +89,8 @@ def main(argv=None) -> int:
     ap.add_argument("--channel", required=True)
     ap.add_argument("--mock", action="store_true", help="use tests/mock_<channel>.json instead of the API")
     ap.add_argument("--dry-run", action="store_true", help="render everything but don't upload/publish")
-    ap.add_argument("--check", action="store_true", help="validate watchlist handles and exit")
+    ap.add_argument("--check", action="store_true", help="validate watchlist handles, run discovery, exit")
+    ap.add_argument("--collect", action="store_true", help="hourly: cache the next slice of creators' reels")
     ap.add_argument("--no-tts", action="store_true")
     ap.add_argument("--list-accounts", action="store_true",
                     help="print the Pages + linked Instagram account ids your token can see")
@@ -103,10 +104,20 @@ def main(argv=None) -> int:
     if args.mock and not args.dry_run:
         log.info("--mock implies --dry-run (never publish fake data)")
         args.dry_run = True
-    if args.check:
-        check_watchlist(ch)
-        from .discover import run as discover
-        discover(ch)
+    if args.check or args.collect:
+        from .collect import collect
+        from .discover import step as discover_step
+        storage = make_storage(ch.id, dry_run=False)
+        state = storage.load_state()
+        g = Graph(ch.ig_user_id, ch.access_token)
+        if args.check:
+            check_watchlist(ch)
+            discover_step(ch, g, state, max_calls=170, stop_usage=85)
+        else:
+            collect(ch, g, state, max_calls=120, stop_usage=70)
+            if g.usage < 60:  # spare budget this hour -> keep discovering creators
+                discover_step(ch, g, state, max_calls=60, stop_usage=70)
+        storage.save_state(state)
         return 0
 
     now = datetime.now(timezone.utc)
@@ -117,9 +128,13 @@ def main(argv=None) -> int:
 
     storage = make_storage(ch.id, args.dry_run)
     state = storage.load_state()
-    reels, failed = (fetch_mock if args.mock else fetch_live)(ch, now)
-    if failed:
-        log.warning("%d handles failed Business Discovery: %s", len(failed), ", ".join(failed[:20]))
+    if args.mock:
+        reels, _ = fetch_mock(ch, now)
+    else:
+        from .collect import reels_for_post
+        reels = reels_for_post(ch, Graph(ch.ig_user_id, ch.access_token), state)
+        if not args.dry_run:
+            storage.save_state(state)   # keep the refreshed cache even if today gets skipped
 
     exclude = set(state["posted_ids"]) if ch.exclude_posted else set()
     candidates = rank(reels, ch, exclude_ids=exclude, limit=ch.top_n + 4)

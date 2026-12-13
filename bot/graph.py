@@ -6,6 +6,7 @@ Covers the two things the bot needs:
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
@@ -35,6 +36,8 @@ class Graph:
         self.ig = ig_user_id
         self.token = token
         self.s = requests.Session()
+        self.usage = 0        # worst % of Meta's rolling rate-limit buckets, from response headers
+        self.calls = 0
 
     # ------------------------------------------------------------------ core
     def _req(self, method: str, url: str, **kw) -> dict:
@@ -42,6 +45,8 @@ class Graph:
         params.setdefault("access_token", self.token)
         for attempt in range(4):
             r = self.s.request(method, url, params=params, timeout=60, **kw)
+            self.calls += 1
+            self.track(r.headers)
             if r.status_code < 400:
                 return r.json()
             body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {"raw": r.text}
@@ -54,6 +59,21 @@ class Graph:
                 continue
             raise GraphError(f"{method} {url.split('?')[0]} -> {r.status_code}: {err.get('message') or body}")
         raise GraphError("unreachable")
+
+    def track(self, headers) -> None:
+        worst = 0
+        for h in ("x-business-use-case-usage", "x-app-usage"):
+            raw = headers.get(h)
+            if not raw:
+                continue
+            try:
+                data = json.loads(raw)
+            except ValueError:
+                continue
+            blocks = [data] if h == "x-app-usage" else [b for v in data.values() for b in v]
+            for b in blocks:
+                worst = max(worst, b.get("call_count", 0), b.get("total_time", 0), b.get("total_cputime", 0))
+        self.usage = worst
 
     # ------------------------------------------------------ business discovery
     def discover(self, username: str, media_limit: int = 25) -> dict:

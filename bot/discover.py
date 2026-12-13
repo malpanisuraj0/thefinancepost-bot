@@ -1,24 +1,21 @@
-"""Creator discovery + vetting (runs inside `--check` when channels/candidates_<id>.txt exists).
+"""Creator discovery + vetting, resumable across runs (progress lives in state["discovery"]).
 
-1. Vets every seed handle with Business Discovery (name, bio, followers, recent reels).
-2. Keeps accounts whose name/bio is clearly finance/fintech and that have >= MIN_FOLLOWERS.
+1. Vets candidates with Business Discovery (name, bio, followers, recent reels, captions).
+2. Keeps accounts whose name/bio is clearly finance/fintech, with >= MIN_FOLLOWERS and a reel in the last 30 days.
 3. Snowballs: @mentions in kept creators' recent captions (collabs, podcast guests) become new candidates.
 Prints one machine-readable line per account:  VET|handle|followers|score|reels30d|region|KEEP/DROP|name|bio
-Throttles itself using Meta's X-Business-Use-Case-Usage / X-App-Usage headers.
+Stops (never sleeps) when Meta's rolling usage gets high - the next hourly run simply continues.
 """
 from __future__ import annotations
 
-import json
 import re
-import time
-from collections import deque
 from datetime import datetime, timezone
 
 from .config import ROOT, Channel
 from .graph import GRAPH, Graph, GraphError
 
 MIN_FOLLOWERS = 10_000
-BUDGET = 480
+QUOTA = {"IN": 400, "GL": 100}
 
 FIN = ["financ", "invest", "stock", "share market", "sharemarket", "trading", "trader", "mutual fund", "sip ",
        "money", "wealth", "tax", "chartered accountant", " ca ", "ca.", "sebi", "nism", "amfi", "crypto", "bitcoin",
@@ -30,9 +27,11 @@ BAD = ["astrolog", "jyotish", "fashion", "makeup", "recipe", "kitchen", "fitness
        "school", "sarees", "jewel", "cars", "automobile", "memes", "meme", "astro", "tarot", "music", "actor", "dance"]
 INDIA = ["india", "indian", "₹", "sebi", "nism", "amfi", "nifty", "sensex", "crore", "lakh", "paisa", "hindi",
          "mumbai", "delhi", "bangalore", "bengaluru", "hyderabad", "pune", "chennai", "kolkata", "ahmedabad",
-         "jaipur", "gujarat", "zerodha", "groww", "upstox", "angel one", "ca ", "ca."]
+         "jaipur", "gujarat", "zerodha", "groww", "upstox", "angel one", "rbi", "epf", "ppf", "gst"]
+HINGLISH = re.compile(r"\b(hai|hain|ka|ke|ki|kya|aap|apne|kaise|kar|karo|nahi|paisa|paise|mein|bhi|yeh|ye|toh)\b", re.I)
 MENTION = re.compile(r"@([A-Za-z0-9._]{2,30})")
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
+FIELDS = "username,name,biography,followers_count,media_count,media.limit(15){caption,media_product_type,timestamp}"
 
 
 def _score(text: str) -> int:
@@ -40,82 +39,72 @@ def _score(text: str) -> int:
     return sum(1 for k in FIN if k in t) - 2 * sum(1 for k in BAD if k in t)
 
 
-def _region(text: str) -> str:
-    t = f" {text.lower()} "
-    return "IN" if DEVANAGARI.search(text) or any(k in t for k in INDIA) else "GL"
+def _region(bio: str, captions: str) -> str:
+    t = f" {bio.lower()} {captions.lower()} "
+    if DEVANAGARI.search(bio + captions) or any(k in t for k in INDIA):
+        return "IN"
+    return "IN" if len(HINGLISH.findall(captions)) >= 8 else "GL"
 
 
-class Throttled(Graph):
-    def _req(self, method, url, **kw):
-        res = super()._req(method, url, **kw)
-        return res
-
-    def usage_pause(self, resp_headers) -> None:
-        worst, regain = 0, 0
-        for h in ("x-business-use-case-usage", "x-app-usage"):
-            raw = resp_headers.get(h)
-            if not raw:
-                continue
-            try:
-                data = json.loads(raw)
-            except ValueError:
-                continue
-            blocks = [data] if h == "x-app-usage" else [b for v in data.values() for b in v]
-            for b in blocks:
-                worst = max(worst, b.get("call_count", 0), b.get("total_time", 0), b.get("total_cputime", 0))
-                regain = max(regain, b.get("estimated_time_to_regain_access", 0) or 0)
-        if worst >= 85 or regain:
-            wait = max(regain * 60, 120)
-            print(f"  ...rate usage {worst}% - pausing {wait}s")
-            time.sleep(wait)
-
-
-def _profile(g: Throttled, handle: str) -> dict:
-    fields = (f"business_discovery.username({handle}){{username,name,biography,followers_count,media_count,"
-              f"media.limit(15){{caption,media_product_type,timestamp}}}}")
-    r = g.s.get(f"{GRAPH}/{g.ig}", params={"fields": fields, "access_token": g.token}, timeout=60)
-    g.usage_pause(r.headers)
-    if not r.ok:
-        raise GraphError(r.json().get("error", {}).get("message", r.text[:120]))
-    return r.json()["business_discovery"]
-
-
-def run(ch: Channel) -> None:
+def _seed_queue(ch: Channel) -> list[str]:
     path = ROOT / "channels" / f"candidates_{ch.id}.txt"
-    if not path.exists():
-        return
     seeds = [l.strip().lstrip("@").lower() for l in path.read_text().splitlines()
-             if l.strip() and not l.startswith("#")]
-    seeds = list(dict.fromkeys(ch.watchlist + seeds))
-    g = Throttled(ch.ig_user_id, ch.access_token)
-    queue, seen, calls, kept = deque(seeds), set(), 0, 0
+             if l.strip() and not l.startswith("#")] if path.exists() else []
+    return list(dict.fromkeys(ch.watchlist + seeds))
+
+
+def step(ch: Channel, g: Graph, state: dict, max_calls: int, stop_usage: int = 80) -> int:
+    """Vet up to max_calls queued handles. Returns calls used."""
+    d = state.setdefault("discovery", {})
+    if "queue" not in d:
+        d.update(queue=_seed_queue(ch), seen=[], kept={})
+    seen = set(d["seen"])
+    queue = d["queue"]
     now = datetime.now(timezone.utc)
-    print(f"\n== Discovery: {len(seeds)} seeds, budget {BUDGET} lookups ==")
-    while queue and calls < BUDGET:
-        h = queue.popleft()
-        if h in seen or h == "thefinancepost.in":
+    used = 0
+    while queue and used < max_calls and g.usage < stop_usage:
+        h = queue.pop(0)
+        if h in seen or h == ch.ig_handle:
             continue
         seen.add(h)
-        calls += 1
+        used += 1
         try:
-            p = _profile(g, h)
-        except Exception as e:
-            print(f"VET|{h}|0|0|0|-|FAIL|{str(e)[:60]}|")
+            p = g._req("GET", f"{GRAPH}/{g.ig}",
+                       params={"fields": f"business_discovery.username({h}){{{FIELDS}}}"})["business_discovery"]
+        except GraphError as e:
+            print(f"VET|{h}|0|0|0|-|FAIL|{str(e)[-60:]}|")
             continue
-        text = f"{p.get('name', '')} {p.get('biography', '')}"
         media = (p.get("media") or {}).get("data", [])
+        caps = " ".join((m.get("caption") or "") for m in media)
+        bio = f"{p.get('name', '')} {p.get('biography', '')}"
         reels30 = sum(1 for m in media if m.get("media_product_type") == "REELS" and
                       (now - datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")).days <= 30)
-        sc, fol = _score(text), p.get("followers_count", 0)
+        sc, fol, region = _score(bio), p.get("followers_count", 0), _region(bio, caps)
         keep = sc >= 1 and fol >= MIN_FOLLOWERS and reels30 >= 1
-        kept += keep
-        clean = lambda s: re.sub(r"[|\n\r]+", " ", s or "")[:90]
-        print(f"VET|{p.get('username', h)}|{fol}|{sc}|{reels30}|{_region(text)}|{'KEEP' if keep else 'DROP'}|"
-              f"{clean(p.get('name'))}|{clean(p.get('biography'))}")
+        user = p.get("username", h).lower()
         if keep:
-            for m in media:
-                for mention in MENTION.findall(m.get("caption") or ""):
-                    mention = mention.rstrip(".").lower()
-                    if mention not in seen:
-                        queue.append(mention)
-    print(f"== Discovery done: {calls} lookups, {kept} kept, {len(queue)} still queued ==")
+            d["kept"][user] = {"followers": fol, "region": region, "score": sc, "name": (p.get("name") or "")[:60]}
+            for m in MENTION.findall(caps):
+                m = m.rstrip(".").lower()
+                if m not in seen and m not in queue:
+                    queue.append(m)
+        clean = lambda s: re.sub(r"[|\n\r]+", " ", s or "")[:90]
+        print(f"VET|{user}|{fol}|{sc}|{reels30}|{region}|{'KEEP' if keep else 'DROP'}|"
+              f"{clean(p.get('name'))}|{clean(p.get('biography'))}")
+    d["seen"] = sorted(seen)
+    kept = d["kept"]
+    n_in = sum(1 for v in kept.values() if v["region"] == "IN")
+    print(f"== Discovery: {used} lookups this run | kept {len(kept)} total ({n_in} India, {len(kept) - n_in} global) "
+          f"| {len(queue)} queued | Meta usage {g.usage}% ==")
+    return used
+
+
+def effective_watchlist(ch: Channel, state: dict) -> list[str]:
+    """YAML watchlist + discovered creators (India up to 400, global up to 100, biggest first), minus dead handles."""
+    kept = (state.get("discovery") or {}).get("kept", {})
+    bad = state.get("bad_handles", {})
+    out = list(ch.watchlist)
+    for region, cap in QUOTA.items():
+        ranked = sorted((h for h, v in kept.items() if v["region"] == region), key=lambda h: -kept[h]["followers"])
+        out += ranked[:cap]
+    return [h for h in dict.fromkeys(out) if bad.get(h, 0) < 3]
