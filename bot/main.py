@@ -105,6 +105,8 @@ def main(argv=None) -> int:
         args.dry_run = True
     if args.check:
         check_watchlist(ch)
+        from .discover import run as discover
+        discover(ch)
         return 0
 
     now = datetime.now(timezone.utc)
@@ -169,13 +171,14 @@ def main(argv=None) -> int:
                 log.info("waiting %d min before posting the reel", ch.reel_delay_minutes)
                 time.sleep(ch.reel_delay_minutes * 60)
             audio = g.pick_trending_audio(ch.trending_audio_query, min_ms=10_000) if ch.trending_audio else None
+            # Hosted video_url is the reliable route (Meta's direct rupload returned ProcessingFailedError for us)
             try:
-                results["reel"] = g.publish_reel(reel_path, caption, audio=audio, audio_volume=ch.trending_audio_volume)
-            except Exception as e:
-                log.warning("direct reel upload failed (%s) - retrying via hosted video_url", str(e)[:160])
                 vurl = storage.upload([reel_path], today.strftime("%Y-%m-%d") + "-reel")[0]
-                results["reel"] = g.publish_reel(reel_path, caption, audio=audio,
-                                                 audio_volume=ch.trending_audio_volume, video_url=vurl)
+            except Exception as e:
+                log.warning("could not host the reel (%s) - trying direct upload", str(e)[:160])
+                vurl = None
+            results["reel"] = g.publish_reel(reel_path, caption, audio=audio,
+                                             audio_volume=ch.trending_audio_volume, video_url=vurl)
             if audio:
                 results["audio"] = f"{audio.get('title')} - {audio.get('display_artist', '')}".strip(" -")
             log.info("reel published: %s", results["reel"])
