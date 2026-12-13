@@ -122,12 +122,22 @@ def scene_item(th: Theme, r: dict, idx: int, total: int) -> dict:
     tracked(kd, (0, 4), "  ·  ".join(kick_parts), kf, th.acc, 0.14)
     layers.append(_layer(kimg, M, y, "up", 0.12))
     y += 58
-    hl, y = _headline_layers(r.get("headline") or "", M, y, RIGHT - M, (138, 124, 112, 100, 90, 80), 3, 0.2)
+    hl, y = _headline_layers(r.get("headline") or "", M, y, RIGHT - M, (128, 116, 104, 94, 84, 76), 3, 0.2)
     layers += hl
-    y += 44
+    y += 26
+    if r.get("why"):  # the "so what" line, in the editorial serif
+        wf, wl = fit(r["why"], SERIF_I, [46, 42, 38], RIGHT - M - 36, 2)
+        wimg, wd = _rgba(RIGHT - M, int(wf.size * 1.25) * len(wl) + 10)
+        wd.rectangle((0, 6, 6, wimg.height - 6), fill=th.acc)
+        for k, ln in enumerate(wl):
+            wd.text((30, k * int(wf.size * 1.25)), ln, font=wf, fill=(226, 220, 210))
+        layers.append(_layer(wimg, M, y, "up", 0.42))
+        y += wimg.height + 26
+    else:
+        y += 18
     counter = {"value": float(r["views_eff"]), "x": M, "y": y, "delay": 0.5, "dur": 0.9,
-               "font": ANTON, "size": 150, "fill": th.acc, "label": "VIEWS", "style": th.ch.number_style}
-    cf = font(ANTON, 150)
+               "font": ANTON, "size": 120, "fill": th.acc, "label": "VIEWS", "style": th.ch.number_style}
+    cf = font(ANTON, 120)
     vw = cf.getlength(fmt_num(r["views_eff"], th.ch.number_style))
     if r.get("breakout") and r["breakout"] >= 1.5:
         chip_t = f"{r['breakout']:.1f}X THEIR USUAL"
@@ -136,9 +146,10 @@ def scene_item(th: Theme, r: dict, idx: int, total: int) -> dict:
         cimg, cd = _rgba(cw_, 58)
         _shape(cimg, (0, 0, cw_, 58), RED, radius=29)
         tracked(cd, (24, 15), chip_t, f2, CREAM, 0.12)
-        cx = min(M + vw + 36, RIGHT - cw_)
-        layers.append(_layer(cimg, cx, y + 24, "scale", 1.25, 0.3))
-    y += cap_bottom(cf) + 60
+        lab_w = sum(font(SANS_SB, 28).getlength(c_) + 4 for c_ in "VIEWS")   # matches _counter_img label
+        cx = min(M + vw + 22 + lab_w + 28, RIGHT - cw_)
+        layers.append(_layer(cimg, cx, y + 14, "scale", 1.25, 0.3))
+    y += cap_bottom(cf) + 40
     ticker = _ticker([f"{fmt_num(r['views_eff'], th.ch.number_style)} VIEWS",
                       f"{fmt_num(r['likes'], th.ch.number_style)} LIKES" if r.get("likes") is not None else "LIKES HIDDEN",
                       f"{fmt_num(r['comments'], th.ch.number_style)} COMMENTS",
@@ -146,12 +157,12 @@ def scene_item(th: Theme, r: dict, idx: int, total: int) -> dict:
     return {"bg": bg, "layers": layers, "counter": counter, "ticker": ticker, "zone": (y, TICKER_Y - 30)}
 
 
-def scene_cover(th: Theme, copy: dict, reels: list[dict], date_label: str, total: int) -> dict:
-    bg = _bg(th, 0, total, str(len(reels)), solid=True)
+def scene_cover(th: Theme, copy: dict, reels: list[dict], date_label: str, total: int, edition: int = 1) -> dict:
+    bg = _bg(th, 0, total, None)
     layers = []
     y = 300
     kimg, kd = _rgba(RIGHT - M, 40)
-    tracked(kd, (0, 4), f"DAILY REEL ROUNDUP  ·  {date_label}", font(SANS_SB, 28), th.acc, 0.14)
+    tracked(kd, (0, 4), f"EP {edition:02d}  ·  {date_label}  ·  TODAY'S LEAD", font(SANS_SB, 28), th.acc, 0.14)
     layers.append(_layer(kimg, M, y, "fade", 0.0))
     y += 70
     title = copy.get("cover_title") or f"Aaj ke Top {len(reels)} Reels"
@@ -167,22 +178,22 @@ def scene_cover(th: Theme, copy: dict, reels: list[dict], date_label: str, total
         a = avatar(r.get("avatar_url"), r["username"], av, th.acc)
         simg.paste(a, (ax + 4, 4), a)
         ax += ov
-    sd.text((ax + av - ov + 34, (av + 8) / 2), f"{len(reels)} creators", font=font(SANS_SB, 34), fill=CREAM, anchor="lm")
+    sd.text((ax + av - ov + 34, (av + 8) / 2), f"{len(reels)} stories inside", font=font(SANS_SB, 34), fill=CREAM, anchor="lm")
     layers.append(_layer(simg, M, y, "left", 0.45, 0.45))
     y += av + 60
     ticker = _ticker([f"@{r['username'].upper()}" for r in reels], th)
     return {"bg": bg, "layers": layers, "counter": None, "ticker": ticker, "zone": (y, TICKER_Y - 30)}
 
 
-def scene_outro(th: Theme, reels: list[dict], total: int) -> dict:
+def scene_outro(th: Theme, reels: list[dict], total: int, edition: int = 1) -> dict:
     bg = _bg(th, total - 1, total, None)
     layers = []
     y = 300
-    hl, y = _headline_layers("That's today's edition.", M, y, RIGHT - M, (150, 136), 2, 0.0)
+    hl, y = _headline_layers(f"That's episode {edition:02d}.", M, y, RIGHT - M, (150, 136), 2, 0.0)
     layers += hl
     y += 30
     simg, sd = _rgba(RIGHT - M, 70)
-    sd.text((0, 0), "Kal shaam 7 baje — naya edition.", font=font(SERIF_I, 50), fill=(214, 208, 198))
+    sd.text((0, 0), f"Episode {edition + 1:02d} — kal shaam 7 baje.", font=font(SERIF_I, 50), fill=(214, 208, 198))
     layers.append(_layer(simg, M, y, "up", 0.25))
     y += 110
     f = font(SANS_SB, 40)

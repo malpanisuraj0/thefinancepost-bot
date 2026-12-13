@@ -132,16 +132,16 @@ def main(argv=None) -> int:
         log.warning("only %d reels survived content rules - skipping today's post", len(final))
         return 0
 
-    edition = len(state["history"]) + 1
+    edition = len({h.get("date") for h in state["history"]}) + 1
     th = Theme(ch)
     carousel = render_carousel(ch, copy, final, today, edition, out)
     total = len(final) + 2
-    scenes = [dict(scene_cover(th, copy, final, date_label, total), vo=copy.get("intro_vo", ""),
+    scenes = [dict(scene_cover(th, copy, final, date_label, total, edition), vo=copy.get("intro_vo", ""),
                    caption=copy.get("intro_caption") or copy.get("intro_vo", ""))]
     for i, r in enumerate(final, 1):
         scenes.append(dict(scene_item(th, r, i, total), vo=r.get("vo", ""),
                            caption=r.get("vo_caption") or r.get("vo", "")))
-    scenes.append(dict(scene_outro(th, final, total), vo=copy.get("outro_vo", ""),
+    scenes.append(dict(scene_outro(th, final, total, edition), vo=copy.get("outro_vo", ""),
                        caption=copy.get("outro_caption") or copy.get("outro_vo", "")))
     # When a trending Instagram sound gets attached at publish time, keep the local music out of the mix
     trending = ch.trending_audio and "reel" in ch.publish and not args.dry_run
@@ -150,7 +150,7 @@ def main(argv=None) -> int:
     except RuntimeError as e:
         log.error("reel skipped: %s", e)
         reel_path = None
-    caption = build_caption(ch, copy, final, date_label)
+    caption = build_caption(ch, copy, final, date_label, edition)
     (out / "caption.txt").write_text(caption, encoding="utf-8")
     (out / "manifest.json").write_text(json.dumps({"copy": copy, "reels": final}, indent=1, ensure_ascii=False, default=str))
 

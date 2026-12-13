@@ -110,14 +110,14 @@ def carousel_cover(th: Theme, copy: dict, reels: list[dict], now: datetime, edit
     d.line((M, 222, W - M, 222), fill=RULE, width=3)
     d.line((M, 228, W - M, 228), fill=RULE, width=1)
     ef = font(SANS_SB, 18)
-    left = f"DAILY REEL EDITION  ·  NO. {edition:03d}"
+    left = f"EPISODE {edition:02d}  ·  THE EVENING EDITION"
     tracked(d, (M, 244), left, ef, MUTED_P, 0.14)
     tracked(d, (W - M, 244), date_long(now), ef, MUTED_P, 0.14, anchor_right=True)
 
     # kicker + headline
     y = 318
     _shape(img, (M, y + 6, M + 18, y + 24), RED)
-    tracked(d, (M + 32, y), "TODAY'S TOP REELS", font(SANS_SB, 24), RED, 0.16)
+    tracked(d, (M + 32, y), "TODAY'S LEAD", font(SANS_SB, 24), RED, 0.16)
     y += 62
     rows = reels[:3]
     row_h = 76
@@ -225,7 +225,7 @@ def carousel_item(th: Theme, r: dict, idx: int, total_items: int) -> Image.Image
     # headline + deck fill the middle
     y = max(by + av, num_bottom) + 40
     head = (r.get("headline") or "").upper()
-    deck_need = 2 * int(31 * 1.4) + 20 if r.get("summary") else 0
+    deck_need = (2 * int(31 * 1.4) + 20 if r.get("summary") else 0) + (2 * int(28 * 1.35) + 16 if r.get("why") else 0)
     room = y_bottom - y - deck_need
     for size in (132, 120, 108, 98, 88, 80, 72, 64, 58):
         hf, hl = fit(head, ANTON, [size], maxw, 3)
@@ -237,9 +237,19 @@ def carousel_item(th: Theme, r: dict, idx: int, total_items: int) -> Image.Image
         sf = font(SANS, 31)
         n = max(1, min(3, int(left // (sf.size * 1.4))))
         _, sl = fit(r["summary"], SANS, [31, 29], maxw, n)
+        why_lines = 2 if r.get("why") else 0
+        n = max(1, min(3, int((left - why_lines * 38 - 16) // (sf.size * 1.4))))
+        _, sl = fit(r["summary"], SANS, [31, 29], maxw, n)
         for ln in sl:
             d.text((M, y), ln, font=sf, fill=(62, 58, 52))
             y += int(sf.size * 1.4)
+    if r.get("why") and y_bottom - y > 50:   # the "so what", set apart in the deep accent
+        y += 12
+        wf = font(SANS_SB, 28)
+        _, wl = fit("→  " + r["why"], SANS_SB, [28, 26], maxw, 2)
+        for ln in wl:
+            d.text((M, y), ln, font=wf, fill=th.acc_ink)
+            y += int(wf.size * 1.35)
     return img
 
 
@@ -249,10 +259,10 @@ def carousel_outro(th: Theme, reels: list[dict], edition: int) -> Image.Image:
     d.text((M, 58), "The Finance Post", font=font(SERIF_B, 38), fill=CREAM)
     d.line((M, 116, W - M, 116), fill=CREAM, width=3)
     d.line((M, 123, W - M, 123), fill=CREAM, width=1)
-    tracked(d, (M, 190), f"END OF EDITION NO. {edition:03d}", font(SANS_SB, 22), th.acc, 0.16)
-    hf, hl = fit("THAT'S TODAY'S EDITION.", ANTON, [150, 132], W - 2 * M, 2)
+    tracked(d, (M, 190), f"END OF EPISODE {edition:02d}", font(SANS_SB, 22), th.acc, 0.16)
+    hf, hl = fit(f"THAT'S EPISODE {edition:02d}.", ANTON, [150, 132], W - 2 * M, 2)
     y = lines_anton(d, M, 236, hl, hf, CREAM, 1.03) + 24
-    d.text((M, y), "Kal shaam 7 baje — naya edition.", font=font(SERIF_I, 48), fill=(210, 204, 194))
+    d.text((M, y), f"Episode {edition + 1:02d} — kal shaam 7 baje.", font=font(SERIF_I, 48), fill=(210, 204, 194))
     y += 110
     f = font(SANS_SB, 38)
     label = f"Follow @{th.ch.ig_handle}"

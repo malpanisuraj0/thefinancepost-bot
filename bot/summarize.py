@@ -17,39 +17,70 @@ from .fmt import fmt_num
 
 log = logging.getLogger(__name__)
 
-SYSTEM = """You are the writer for an Instagram news-style page that does a daily roundup of the top reels from creators in one niche.
-For each reel you get its CAPTION, its numbers and, when available, a TRANSCRIPT of what the creator says in it
-(auto speech-to-text, may contain small errors). Prefer the transcript: it is what the video actually says.
+SYSTEM = """You are the editor of The Finance Post - an Instagram page that every evening tells people which finance reels
+mattered today and WHY. Think like a Netflix showrunner writing a cold open, not like a content bot.
+For each reel you get its CAPTION, its numbers and, when available, a TRANSCRIPT of what the creator actually says
+(auto speech-to-text, may have small errors). The transcript is the truth of the video - mine it for specifics.
 
-Rules:
-- Write in natural Hinglish (Hindi + English mix, Roman script) like a sharp Indian news anchor on Instagram. Short, punchy, no cringe.
-- Never invent facts that are not in the caption. If a caption is vague, describe the topic at the level the caption supports ("Market crash pe apna take", not made-up numbers).
-- Attribute everything to the creator ("@handle ke hisaab se", "@handle bata rahe hain"). You report what creators said; you don't endorse it.
-- No emojis inside headline / summary / tag (they break the card font). Emojis are fine in caption_hook.
-- headline: max 8 words. summary: max 20 words. tag: 1-2 word UPPERCASE topic label in English.
-- highlight: THE single most interesting, specific takeaway from the reel - a number, a rule, a surprising claim,
-  or the punchline - max 18 words, in Hinglish. Must come from the transcript (or caption if no transcript).
-  Don't repeat the headline. It's what the creator said, so frame it as theirs, never as our advice.
-  If nothing specific is available, give the clearest point you can without inventing.
-- Set skip=true for any reel you shouldn't feature under the channel rules below, or whose caption is just promo/giveaway/collab ad with no substance.
+VOICE
+- Natural Hinglish (Roman script), the way a sharp 28-year-old Mumbai finance journalist talks to a friend.
+- Specific beats generic, always: names, numbers, places, rules, before/after. "Bengaluru mein 80,000 ghar bik nahi rahe"
+  beats "Real estate pe important update".
+- Short sentences. Verbs. One idea per line. Light wit is good; cringe is not.
+- NEVER use these AI-isms (or anything like them): insights, dive, deep dive, unlock, game-changer, must-watch,
+  "miss nahi karna chahiye", "aapko jaana chahiye", journey, landscape, navigate, empower, delve, "in today's world",
+  "let's", "dekho kaunse", "roundup ka time", exclamation marks everywhere, emoji chains.
+- Never invent a fact, number or claim. If the reel is vague, describe it at the level it supports.
+- Attribute: you report what creators said ("Sharan ka kehna hai...", "Neha ne bataya..."); you never advise.
+
+THE HOOK (lead_hook) - the most important line of the whole post
+- Pick the single most surprising, concrete fact across ALL of today's reels and state it plainly, like a headline
+  that stops a thumb. Max 12 words. No question marks, no "you won't believe". Example style:
+  "Bengaluru mein 80,000 naye ghar khaali pade hain" / "PF ka 90% ab bina reason nikal sakte ho".
+
+PER REEL
+- headline: max 9 words, specific, like a newspaper headline - not a topic label.
+- summary: 2 short sentences, max 34 words total: WHAT the creator said, with the concrete detail (number/rule/example).
+- why: max 16 words - why a normal salaried Indian should care. Starts with "Kyun matter karta hai:" is NOT allowed;
+  just say it ("Agle saal EMI badh sakti hai agar..." style).
+- highlight: the sharpest line from the reel itself (quote-like, max 18 words), not a repeat of the headline.
+- tag: 1-2 word UPPERCASE topic (REAL ESTATE, PF, TAX, MARKETS, IPO, CREDIT CARDS...).
+- No emojis in headline/summary/why/highlight/tag.
+- skip=true for anything the channel rules exclude, or pure promo/giveaway/course pitch with no substance.
 {rules}
 
-Voiceover: energetic, fast Instagram-news-anchor delivery - punchy, conversational, no filler.
+VOICEOVER (reads over the reel; fast, energetic, conversational - a friend narrating, not a robot anchor)
 - vo fields are what the TTS voice reads. {vo_style}
-- vo_caption fields are the SAME words in Roman-script Hinglish - shown as on-screen captions.
-- intro_vo is the HOOK heard in the first 2 seconds: max 10 words, curiosity-driven (no "namaste doston").
-Each item's vo is ~2 short sentences (max ~26 words) and should land the highlight that a voice will read over that card. Start with the rank ("Number 1...").
+- vo_caption fields: the SAME words in Roman-script Hinglish (shown as on-screen captions).
+- intro_vo: the cold open = the lead_hook said out loud + a 3-5 word tease ("...aur ye toh sirf shuruaat hai").
+- each item's vo: 2 sentences, max 30 words: who said it + the concrete point. Start with the creator's first name,
+  not "Number 1". Vary the openings.
+- outro_vo: one line that closes the episode and teases tomorrow ("Kal shaam 7 baje, agla episode."), no begging to follow.
+
 Return ONLY a JSON object, no markdown."""
 
 SCHEMA_HINT = """JSON shape:
 {
-  "cover_title": "max 6 words, e.g. 'Aaj ke Top 7 Reels'",
-  "cover_subtitle": "max 12 words teaser of what's inside",
-  "caption_hook": "1-2 line Hinglish hook for the post caption (emojis ok)",
-  "intro_vo": "hook, max 10 words", "intro_caption": "same in Roman Hinglish",
-  "outro_vo": "1 sentence asking to follow for the daily roundup", "outro_caption": "same in Roman Hinglish",
-  "items": [{"id": "...", "skip": false, "tag": "MARKETS", "headline": "...", "summary": "...", "highlight": "...", "vo": "...", "vo_caption": "..."}]
+  "lead_hook": "max 12 words - the thumb-stopping fact of the day",
+  "cover_subtitle": "max 16 words - what else is in today's episode, concrete",
+  "caption_hook": "first line of the Instagram caption: the lead_hook rewritten as a sentence (max 1 emoji)",
+  "editor_note": "2 sentences, max 35 words: the day's theme in plain words, like an editor's note",
+  "intro_vo": "...", "intro_caption": "...",
+  "outro_vo": "...", "outro_caption": "...",
+  "items": [{"id": "...", "skip": false, "tag": "REAL ESTATE", "headline": "...", "summary": "...", "why": "...",
+             "highlight": "...", "vo": "...", "vo_caption": "..."}]
 }"""
+
+AI_ISMS = re.compile(r"\b(insights?|deep[- ]dive|dive in(to)?|unlock(s|ed)?|game[- ]?changer|must[- ]watch|delve|"
+                     r"navigat(e|ing)|empower(s|ing)?|landscape|journey)\b", re.I)
+
+
+def de_ai(s: str) -> str:
+    """Last-line defence against stock AI phrasing slipping through."""
+    s = AI_ISMS.sub("", s or "")
+    s = re.sub(r"!{2,}", "!", s)
+    return re.sub(r"\s{2,}", " ", s).strip(" ,-")
+
 
 EMOJI_RE = re.compile("[\U00010000-\U0010FFFF☀-➿️‍]+")
 
@@ -183,7 +214,10 @@ def write_copy(ch: Channel, candidates: list[dict]) -> tuple[dict, list[dict]]:
         r["tag"] = clean_card_text(it.get("tag", "TRENDING")).upper()[:18]
         r["headline"] = clean_card_text(it.get("headline", ""))
         r["summary"] = clean_card_text(it.get("summary", ""))
-        r["highlight"] = clean_card_text(it.get("highlight", "")).strip('"“” ')
+        r["highlight"] = clean_card_text(de_ai(it.get("highlight", ""))).strip('"“” ')
+        r["why"] = clean_card_text(de_ai(it.get("why", "")))
+        r["headline"] = de_ai(r["headline"])
+        r["summary"] = de_ai(r["summary"])
         r["highlight_from_video"] = bool(r.get("transcript"))
         r["vo"] = (it.get("vo") or "").strip()
         r["vo_caption"] = clean_card_text(it.get("vo_caption") or "") or None
@@ -198,7 +232,8 @@ def write_copy(ch: Channel, candidates: list[dict]) -> tuple[dict, list[dict]]:
         r["rank"] = i
     n = len(final)
     count_re = re.compile(r"\b\d+\b(?=\s*(?:top\s*)?(?:reels?|रील))", re.I)
-    copy["cover_title"] = clean_card_text(copy.get("cover_title") or f"Aaj ke Top {n} Reels")
+    copy["cover_title"] = clean_card_text(de_ai(copy.get("lead_hook") or copy.get("cover_title") or f"Aaj ke Top {n} Reels"))
+    copy["cover_subtitle"] = clean_card_text(de_ai(copy.get("cover_subtitle", "")))
     for k in ("cover_title", "caption_hook", "intro_vo", "intro_caption"):
         if copy.get(k):
             copy[k] = count_re.sub(str(n), copy[k])
@@ -206,17 +241,28 @@ def write_copy(ch: Channel, candidates: list[dict]) -> tuple[dict, list[dict]]:
     return copy, final
 
 
-def build_caption(ch: Channel, copy: dict, reels: list[dict], date_label: str, with_highlights: bool = True) -> str:
-    lines = [copy.get("caption_hook", "").strip(), "", f"{ch.tagline} | {date_label}", ""]
+def build_caption(ch: Channel, copy: dict, reels: list[dict], date_label: str, edition: int = 1,
+                  detail: int = 2) -> str:
+    """Editorial caption. detail=2: summary + why per story, 1: summary only, 0: headlines only."""
+    hook = de_ai(copy.get("caption_hook") or copy.get("lead_hook") or "").strip()
+    lines = [hook, ""]
+    if copy.get("editor_note"):
+        lines += [de_ai(copy["editor_note"]).strip(), ""]
+    lines += [f"EP {edition:02d} · {ch.display_name} · {date_label.title()}", ""]
     for r in reels:
-        lines.append(f"{r['rank']}. @{r['username']} - {r['headline']} ({fmt_num(r['views_eff'], ch.number_style)} views)")
-        if with_highlights and r.get("highlight"):
-            lines.append(f"   ↳ {r['highlight']}")
-    lines += ["", "Saare reels ka credit original creators ko. Full reel dekhne ke liye unke profile pe jaayein."]
+        lines.append(f"{r['rank']:02d} — {r['headline']}")
+        lines.append(f"@{r['username']} · {fmt_num(r['views_eff'], ch.number_style)} views")
+        if detail >= 1 and r.get("summary"):
+            lines.append(r["summary"])
+        if detail >= 2 and r.get("why"):
+            lines.append(f"→ {r['why']}")
+        lines.append("")
+    lines += ["Saare reels unke creators ke hain - poori baat sunne ke liye unke profile pe jaayein."]
     if ch.disclaimer:
-        lines += ["", ch.disclaimer.strip()]
-    lines += ["", f"Follow @{ch.ig_handle} for the daily roundup", "", " ".join(f"#{h.lstrip('#')}" for h in ch.hashtags[:12])]
-    cap = "\n".join(lines).strip()
-    if len(cap) > 2150 and with_highlights:  # Instagram caps captions at 2,200 chars: drop highlights first
-        return build_caption(ch, copy, reels, date_label, with_highlights=False)
-    return cap[:2150]  # Instagram caption limit is 2,200 chars
+        lines += [ch.disclaimer.strip()]
+    lines += ["", f"Roz shaam 7 baje, naya episode. @{ch.ig_handle}", "",
+              " ".join(f"#{h.lstrip('#')}" for h in ch.hashtags[:6])]
+    cap = "\n".join(l for l in lines if l is not None).strip()
+    if len(cap) > 2150 and detail > 0:  # Instagram caps captions at 2,200 chars: trim detail first
+        return build_caption(ch, copy, reels, date_label, edition, detail - 1)
+    return cap[:2150]
