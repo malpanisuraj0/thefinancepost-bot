@@ -75,9 +75,20 @@ AI_ISMS = re.compile(r"\b(insights?|deep[- ]dive|dive in(to)?|unlock(s|ed)?|game
                      r"navigat(e|ing)|empower(s|ing)?|landscape|journey)\b", re.I)
 
 
+ROMAN = {"हैं": "hain", "है": "hai", "।": ".", "का": "ka", "की": "ki", "के": "ke", "में": "mein", "और": "aur",
+         "नहीं": "nahi", "भी": "bhi", "तो": "toh", "को": "ko", "से": "se"}
+DEVA_WORD = re.compile(r"[\u0900-\u097F]+")
+
+
+def romanize(s: str) -> str:
+    """Roman-script fields must not carry stray Devanagari (models sometimes slip 'है।' in)."""
+    s = DEVA_WORD.sub(lambda m: ROMAN.get(m.group(0), m.group(0)), s or "")
+    return s.replace("।", ".")
+
+
 def de_ai(s: str) -> str:
     """Last-line defence against stock AI phrasing slipping through."""
-    s = AI_ISMS.sub("", s or "")
+    s = AI_ISMS.sub("", romanize(s))
     s = re.sub(r"!{2,}", "!", s)
     return re.sub(r"\s{2,}", " ", s).strip(" ,-")
 
@@ -237,7 +248,7 @@ def write_copy(ch: Channel, candidates: list[dict]) -> tuple[dict, list[dict]]:
         r["summary"] = de_ai(r["summary"])
         r["highlight_from_video"] = bool(r.get("transcript"))
         r["vo"] = (it.get("vo") or "").strip()
-        r["vo_caption"] = clean_card_text(it.get("vo_caption") or "") or None
+        r["vo_caption"] = clean_card_text(romanize(it.get("vo_caption") or "")) or None
         final.append(r)
         if len(final) >= ch.top_n:
             break
@@ -270,9 +281,9 @@ def build_caption(ch: Channel, copy: dict, reels: list[dict], date_label: str, e
         lines.append(f"{r['rank']:02d} — {r['headline']}")
         lines.append(f"@{r['username']} · {fmt_num(r['views_eff'], ch.number_style)} views")
         if detail >= 1 and r.get("summary"):
-            lines.append(r["summary"])
+            lines.append(de_ai(r["summary"]))
         if detail >= 2 and r.get("why"):
-            lines.append(f"→ {r['why']}")
+            lines.append(f"→ {de_ai(r['why'])}")
         lines.append("")
     lines += ["Saare reels unke creators ke hain - poori baat sunne ke liye unke profile pe jaayein."]
     if ch.disclaimer:
