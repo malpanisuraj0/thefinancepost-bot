@@ -23,6 +23,13 @@ def _store(state: dict, profile: dict, now: datetime) -> int:
     n = 0
     for r in _profile_to_reels(profile, now, CACHE_HOURS):
         r["fetched_at"] = now.isoformat()
+        old = cache.get(r["id"])
+        if old:  # Instagram sometimes answers 0/None for a reel it reported plenty of views for - keep the best known
+            for k in ("views", "likes", "comments"):
+                if not r.get(k) and old.get(k):
+                    r[k] = old[k]
+                elif r.get(k) and old.get(k):
+                    r[k] = max(r[k], old[k])
         cache[r["id"]] = r
         n += 1
     return n

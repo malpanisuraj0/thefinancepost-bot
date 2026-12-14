@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -128,6 +129,10 @@ def main(argv=None) -> int:
 
     storage = make_storage(ch.id, args.dry_run)
     state = storage.load_state()
+    if (not args.dry_run and os.environ.get("GITHUB_EVENT_NAME") == "schedule"
+            and any(h.get("date") == today.strftime("%Y-%m-%d") and h.get("carousel") for h in state["history"])):
+        log.info("already posted today - skipping this scheduled run")
+        return 0
     if args.mock:
         reels, _ = fetch_mock(ch, now)
     else:

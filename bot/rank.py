@@ -30,7 +30,7 @@ def rank(reels: list[dict], ch: Channel, exclude_ids: set[str] = frozenset(), li
     for r in reels:
         if r["id"] in exclude_ids:
             continue
-        views = r.get("views")
+        views = r.get("views") or None   # 0 views on a live reel means "not reported", not zero
         if views is None:
             # view_count missing: estimate from likes so the reel can still compete
             views = (r.get("likes") or 0) * 25 + r.get("comments", 0) * 100
