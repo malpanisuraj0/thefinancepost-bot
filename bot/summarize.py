@@ -130,7 +130,7 @@ def _call_claude(ch: Channel, reels: list[dict]) -> dict:
     return json.loads(m.group(0))
 
 
-GROQ_PREFERRED = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b"]
+GROQ_PREFERRED = ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "qwen/qwen3-32b"]
 
 
 def _groq_model(key: str) -> str:
@@ -148,22 +148,39 @@ def _groq_model(key: str) -> str:
 
 
 def _call_groq(ch: Channel, reels: list[dict]) -> dict:
-    """Free option: same prompt on Groq's free tier (OpenAI-compatible API)."""
+    """Free option: Groq's OpenAI-compatible API. Tries strict JSON mode, then plain mode, then a second model."""
     key = env("GROQ_API_KEY")
     system = SYSTEM.format(rules=("Channel rules:\n" + ch.content_rules.strip()) if ch.content_rules else "",
                            vo_style=_vo_style(ch))
-    model = os.environ.get("GROQ_LLM_MODEL") or _groq_model(key)
-    log.info("writing copy with Groq model %s", model)
-    r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=180,
-                      headers={"Authorization": f"Bearer {key}"},
-                      json={"model": model, "temperature": 0.6, "max_tokens": 6000,
-                            "response_format": {"type": "json_object"},
-                            "messages": [{"role": "system", "content": system},
-                                         {"role": "user", "content": SCHEMA_HINT + "\n\nToday's ranked reels:\n" + _payload(reels, ch)}]})
-    r.raise_for_status()
-    text = r.json()["choices"][0]["message"]["content"]
-    m = re.search(r"\{.*\}", text, re.S)
-    return json.loads(m.group(0))
+    user = SCHEMA_HINT + "\n\nToday's ranked reels:\n" + _payload(reels, ch)
+    first = os.environ.get("GROQ_LLM_MODEL") or _groq_model(key)
+    models = list(dict.fromkeys([first] + [m for m in GROQ_PREFERRED if m != first]))
+    last_err = None
+    for model in models[:3]:
+        for json_mode in (True, False):
+            body = {"model": model, "temperature": 0.7, "max_tokens": 8000,
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+            if json_mode:
+                body["response_format"] = {"type": "json_object"}
+            r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=180,
+                              headers={"Authorization": f"Bearer {key}"}, json=body)
+            if not r.ok:
+                last_err = f"{model} json={json_mode}: {r.status_code} {r.text[:300]}"
+                log.warning("Groq attempt failed - %s", last_err)
+                continue
+            text = r.json()["choices"][0]["message"].get("content") or ""
+            m = re.search(r"\{.*\}", text, re.S)
+            if not m:
+                last_err = f"{model}: no JSON in reply"
+                continue
+            try:
+                out = json.loads(m.group(0))
+            except ValueError as e:
+                last_err = f"{model}: bad JSON ({e})"
+                continue
+            log.info("copy written by Groq %s (json_mode=%s)", model, json_mode)
+            return out
+    raise RuntimeError(last_err or "Groq failed")
 
 
 def _fallback(ch: Channel, reels: list[dict]) -> dict:
