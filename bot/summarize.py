@@ -82,8 +82,8 @@ DEVA_WORD = re.compile(r"[\u0900-\u097F]+")
 
 def romanize(s: str) -> str:
     """Roman-script fields must not carry stray Devanagari (models sometimes slip 'है।' in)."""
-    s = DEVA_WORD.sub(lambda m: ROMAN.get(m.group(0), m.group(0)), s or "")
-    return s.replace("।", ".")
+    s = (s or "").replace("।", ".")
+    return DEVA_WORD.sub(lambda m: ROMAN.get(m.group(0), m.group(0)), s)
 
 
 def de_ai(s: str) -> str:
