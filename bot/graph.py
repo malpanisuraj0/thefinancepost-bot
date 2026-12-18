@@ -139,11 +139,12 @@ class Graph:
         return None
 
     def publish_reel(self, video_path: Path, caption: str, thumb_offset_ms: int = 600,
-                     audio: dict | None = None, audio_volume: int = 18, video_url: str | None = None) -> str:
+                     audio: dict | None = None, audio_volume: int = 18, video_url: str | None = None,
+                     extra: dict | None = None) -> str:
         """Resumable upload straight from disk. Optional trending audio sits under our voiceover."""
         import json as _json
         data = {"media_type": "REELS", "caption": caption,
-                "share_to_feed": "true", "thumb_offset": str(thumb_offset_ms)}
+                "share_to_feed": "true", "thumb_offset": str(thumb_offset_ms), **(extra or {})}
         if video_url:
             data["video_url"] = video_url      # Meta fetches the file itself (same route as carousel images)
         else:
@@ -157,7 +158,7 @@ class Graph:
             if not audio:
                 raise
             log.warning("attaching trending audio failed (%s) - retrying without it", e)
-            return self.publish_reel(video_path, caption, thumb_offset_ms, audio=None, video_url=video_url)
+            return self.publish_reel(video_path, caption, thumb_offset_ms, audio=None, video_url=video_url, extra=extra)
         cid = c["id"]
         if not video_url:
             upload_uri = c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{GRAPH_VERSION}/{cid}"

@@ -1,0 +1,84 @@
+{
+  "id": "dabbe-wali-chitthi",
+  "title": "Dabbe Wali Chitthi",
+  "accent": "#E07A5F",
+  "tags": ["#hindikahani", "#moralstory"],
+  "parts": [
+    {
+      "hook": {"cap": "Main kisi ko naukri se nikaalne wala tha. Mere tiffin ko pehle se pata tha.",
+               "say": "मैं किसी को नौकरी से निकालने वाला था। मेरे टिफ़िन को पहले से पता था।"},
+      "scenes": [
+        {"cap": "Rehan Kapoor. 32 saal. 200 logon ki company.",
+         "say": "रेहान कपूर। बत्तीस साल। दो सौ लोगों की कंपनी।"},
+        {"cap": "Aaj ek kaam tha. Vinod Sir ko nikaalna. Company ka pehla employee. Slow hai, cost hai.",
+         "say": "आज एक काम था। विनोद सर को निकालना। कंपनी का पहला employee। slow है, cost है।"},
+        {"cap": "Lunch mein Dadar wali Shanta Aaji ka dabba khola. Roti ke neeche ek parchi thi.",
+         "say": "लंच में दादर वाली शांता आजी का डब्बा खोला। रोटी के नीचे एक पर्ची थी।"},
+        {"cap": "Likha tha: jisko aaj nikaalne wale ho, uski maa ne bhi kabhi uska dabba pack kiya tha.",
+         "say": "लिखा था: जिसको आज निकालने वाले हो, उसकी माँ ने भी कभी उसका डब्बा पैक किया था।"}
+      ],
+      "cliff": {"cap": "Ye baat Rehan ne kisi ko nahi batayi thi. Ek tiffin wali ko kaise pata chala?",
+                "say": "ये बात रेहान ने किसी को नहीं बताई थी। एक टिफ़िन वाली को कैसे पता चला?"},
+      "question": "Aapka guess? Jaasoos, jaadu, ya kuch aur?"
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: tiffin ki parchi ko Rehan ka plan pata tha.",
+                "say": "पिछले पार्ट में: टिफ़िन की पर्ची को रेहान का प्लान पता था।"},
+      "hook": {"cap": "Agli subah Rehan Dadar station pahuncha.",
+               "say": "अगली सुबह रेहान दादर स्टेशन पहुँचा।"},
+      "scenes": [
+        {"cap": "Shanta Aaji ke stall par line lagi thi.",
+         "say": "शांता आजी के स्टॉल पर लाइन लगी थी।"},
+        {"cap": "Ek aadmi bola, kal meri parchi mein likha tha, papa ko phone karo. Kiya. Paanch saal baad.",
+         "say": "एक आदमी बोला, कल मेरी पर्ची में लिखा था, पापा को फ़ोन करो। किया। पाँच साल बाद।"},
+        {"cap": "Ek ladki boli, meri mein likha tha, resign mat karna.",
+         "say": "एक लड़की बोली, मेरी में लिखा था, resign मत करना।"},
+        {"cap": "Rehan ne parchi Aaji ke saamne rakhi. Ye aapne likha? Aaji hansi.",
+         "say": "रेहान ने पर्ची आजी के सामने रखी। ये आपने लिखा? आजी हँसी।"}
+      ],
+      "cliff": {"cap": "Beta, main toh padhna likhna jaanti hi nahi. Toh ye parchiyan likh kaun raha tha?",
+                "say": "बेटा, मैं तो पढ़ना लिखना जानती ही नहीं। तो ये पर्चियाँ लिख कौन रहा था?"},
+      "question": "Parchi kaun likh raha hai? Guess karo."
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: Shanta Aaji padh likh nahi sakti. Toh parchi kisne likhi?",
+                "say": "पिछले पार्ट में: शांता आजी पढ़ लिख नहीं सकती। तो पर्ची किसने लिखी?"},
+      "hook": {"cap": "Aaji ke ghar ek 10 saal ki bachchi mili. Pari.",
+               "say": "आजी के घर एक दस साल की बच्ची मिली। परी।"},
+      "scenes": [
+        {"cap": "Table par sau parchiyan.",
+         "say": "टेबल पर सौ पर्चियाँ।"},
+        {"cap": "Rehan ne poocha, tumhe mere baare mein kaise pata?",
+         "say": "रेहान ने पूछा, तुम्हें मेरे बारे में कैसे पता?"},
+        {"cap": "Pari boli, mujhe kisi ke baare mein nahi pata. Main wahi likhti hoon jo kaash koi mere papa ke boss ko bolta.",
+         "say": "परी बोली, मुझे किसी के बारे में नहीं पता। मैं वही लिखती हूँ जो काश कोई मेरे पापा के बॉस को बोलता।"},
+        {"cap": "Pichhle mahine unki naukri chali gayi. Ek email aaya. Kisi ne unse mila bhi nahi.",
+         "say": "पिछले महीने उनकी नौकरी चली गई। एक email आया। किसी ने उनसे मिला भी नहीं।"}
+      ],
+      "cliff": {"cap": "Rehan ne poocha, papa kahan kaam karte the? Pari ne jo naam liya, woh Rehan ki apni company thi.",
+                "say": "रेहान ने पूछा, पापा कहाँ काम करते थे? परी ने जो नाम लिया, वो रेहान की अपनी कंपनी थी।"},
+      "question": "Ab Rehan kya karega? Batao."
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: Pari ke papa ko Rehan ki hi company ne nikaala tha.",
+                "say": "पिछले पार्ट में: परी के पापा को रेहान की ही कंपनी ने निकाला था।"},
+      "hook": {"cap": "Rehan ko yaad aaya.",
+               "say": "रेहान को याद आया।"},
+      "scenes": [
+        {"cap": "Pichhle mahine HR ne 40 naamon ki list bheji thi. Usne bina padhe sign kar di thi.",
+         "say": "पिछले महीने HR ने चालीस नामों की लिस्ट भेजी थी। उसने बिना पढ़े sign कर दी थी।"},
+        {"cap": "Us din Rehan office pahuncha aur Vinod Sir ko cabin mein bulaya. Nikaalne ke liye nahi.",
+         "say": "उस दिन रेहान ऑफ़िस पहुँचा और विनोद सर को केबिन में बुलाया। निकालने के लिए नहीं।"},
+        {"cap": "Poocha, aapki maa ab bhi dabba pack karti hai? Vinod Sir muskuraye.",
+         "say": "पूछा, आपकी माँ अब भी डब्बा पैक करती है? विनोद सर मुस्कुराए।"},
+        {"cap": "Agle hafte Pari ke papa ko phone gaya.",
+         "say": "अगले हफ़्ते परी के पापा को फ़ोन गया।"},
+        {"cap": "Aur company mein naya niyam bana. Koi bhi naukri se jaayega, toh founder khud milega.",
+         "say": "और कंपनी में नया नियम बना। कोई भी नौकरी से जाएगा, तो founder ख़ुद मिलेगा।"}
+      ],
+      "moral": {"cap": "List mein har number, kisi ki poori zindagi hai. Sign karne se pehle naam padho.",
+                "say": "लिस्ट में हर नंबर, किसी की पूरी ज़िंदगी है। sign करने से पहले नाम पढ़ो।"},
+      "question": "Ye kahani apne boss ko bhejo. Ya us dost ko jo boss banne wala hai."
+    }
+  ]
+}
