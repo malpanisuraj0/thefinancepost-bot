@@ -12,7 +12,7 @@ from bot.config import env
 log = logging.getLogger(__name__)
 ACCENTS = ["#E8B04B", "#5FB3A6", "#E07A5F", "#9C8ADE", "#7FB069", "#D4A5A5"]
 
-PROMPT = """You write "Adhura Kissa", an Instagram page of ORIGINAL Indian moral stories told in 4 reels.
+PROMPT = """You write "Once Upon a Lesson", an Instagram page of ORIGINAL Indian moral stories told in 4 reels.
 
 Write ONE new story. Hard rules:
 - Wholly original. Not Panchatantra, Jataka, Akbar-Birbal, Tenali Raman, Aesop, a known viral story,

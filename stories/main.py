@@ -1,4 +1,4 @@
-"""Adhura Kissa: one part of a 4-part moral story, posted as a reel every evening.
+"""Once Upon a Lesson: one part of a 4-part moral story, posted as a reel every evening.
 
   python -m stories.main --preview            # render the next part locally (out/stories/), no API calls
   python -m stories.main --preview --part ek-rupaye-ka-hisaab:2
@@ -28,17 +28,17 @@ from .write import new_series
 
 IST = timezone(timedelta(hours=5, minutes=30))
 SERIES_DIR = Path(__file__).parent / "series"
-HANDLE = "adhura.kissa"
+HANDLE = "once_upona_lesson"
 log = logging.getLogger("stories")
 
 CHANNEL = Channel(
-    id="stories", display_name="Adhura Kissa", ig_handle=HANDLE, watchlist=[],
+    id="stories", display_name="Once Upon a Lesson", ig_handle=HANDLE, watchlist=[],
     ig_user_id_env="IG_USER_ID_STORIES", access_token_env="META_ACCESS_TOKEN_STORIES",
     accent="#E8B04B", voice_pace=1.0, tts_voice="hi-IN-MadhurNeural",
     trending_audio=True, trending_audio_volume=12, trending_audio_query="emotional piano",
     music_volume=0.10, require_voice=True,
 )
-BASE_TAGS = ["#adhurakissa", "#kahani", "#storytime", "#hindistory"]
+BASE_TAGS = ["#onceuponalesson", "#kahani", "#storytime", "#hindistory"]
 
 
 def all_series(state: dict) -> list[dict]:
@@ -66,7 +66,7 @@ def caption(s: dict, i: int) -> str:
         lines += ["", f"Part {i + 2} kal shaam 7 baje. Follow karo taaki miss na ho."]
     else:
         lines += ["", "Nayi kahani kal shaam 7 baje se."]
-    lines += ["", "Original kahani, Adhura Kissa ki apni. Awaaz AI se banayi gayi hai.", "",
+    lines += ["", "Original kahani, Once Upon a Lesson ki apni. Awaaz AI se banayi gayi hai.", "",
               " ".join(dict.fromkeys(BASE_TAGS + s.get("tags", [])))]
     return "\n".join(x for x in lines if x is not None).strip()
 
@@ -102,7 +102,7 @@ def main() -> int:
         return check(ch)
     live = not (args.preview or args.dry_run)
     if live and not (ch.access_token and ch.ig_user_id):
-        log.warning("Adhura Kissa is not set up yet (secrets META_ACCESS_TOKEN_STORIES / IG_USER_ID_STORIES "
+        log.warning("Once Upon a Lesson is not set up yet (secrets META_ACCESS_TOKEN_STORIES / IG_USER_ID_STORIES "
                     "missing) - nothing to do.")
         return 0
 

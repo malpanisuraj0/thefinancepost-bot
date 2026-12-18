@@ -1,4 +1,4 @@
-"""Adhura Kissa reel look: "Raat ki Kahani" (a story told at night).
+"""Once Upon a Lesson reel look: "Raat ki Kahani" (a story told at night).
 
 Warm ink-brown backdrop with a lamp glow, film grain and a vignette; a quiet masthead
 (brand, series title in serif italic, part chip, 4 progress segments); spoken words as big
@@ -55,7 +55,7 @@ def _base(accent: tuple, glow_y: float, seed: int) -> Image.Image:
 def _masthead(img: Image.Image, title: str, part: int, total: int, accent: tuple) -> None:
     d = ImageDraw.Draw(img)
     y = 150
-    tracked(d, (M, y), "ADHURA KISSA", font(SANS_SB, 26), MUTED, 0.32)
+    tracked(d, (M, y), "ONCE UPON A LESSON", font(SANS_SB, 26), MUTED, 0.32)
     chip = f"PART {part}/{total}"
     cf = font(SANS_SB, 26)
     cw = sum(cf.getlength(c) for c in chip) + 26 * 0.18 * (len(chip) - 1)
