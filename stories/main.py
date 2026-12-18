@@ -28,7 +28,7 @@ from .write import new_series
 
 IST = timezone(timedelta(hours=5, minutes=30))
 SERIES_DIR = Path(__file__).parent / "series"
-HANDLE = "once_upona_lesson"
+HANDLE = "once.upona.lesson"
 log = logging.getLogger("stories")
 
 CHANNEL = Channel(
