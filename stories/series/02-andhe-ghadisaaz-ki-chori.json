@@ -1,0 +1,86 @@
+{
+  "id": "andhe-ghadisaaz-ki-chori",
+  "title": "Andhe Ghadisaaz ki Chori",
+  "accent": "#5FB3A6",
+  "tags": ["#hindikahani", "#moralstory"],
+  "parts": [
+    {
+      "hook": {"cap": "Ye aadmi dekh nahi sakta. Par isse koi chori chhup nahi sakti.",
+               "say": "ये आदमी देख नहीं सकता। पर इससे कोई चोरी छुप नहीं सकती।"},
+      "scenes": [
+        {"cap": "Jaipur ki ek gali. Usman Chacha ki dukaan mein teen sau ghadiyan.",
+         "say": "जयपुर की एक गली। उस्मान चाचा की दुकान में तीन सौ घड़ियाँ।"},
+        {"cap": "Aankhen bees saal pehle chali gayi. Par har ghadi ki tick woh pehchaante hain.",
+         "say": "आँखें बीस साल पहले चली गईं। पर हर घड़ी की टिक वो पहचानते हैं।"},
+        {"cap": "Ek raat dukaan band karte waqt woh ruk gaye. Teen sau mein se ek awaaz gayab thi.",
+         "say": "एक रात दुकान बंद करते वक़्त वो रुक गए। तीन सौ में से एक आवाज़ ग़ायब थी।"},
+        {"cap": "Agli subah ek 14 saal ka ladka aaya. Chacha, kaam milega? Chacha muskuraye. Kal se aa jao.",
+         "say": "अगली सुबह एक चौदह साल का लड़का आया। चाचा, काम मिलेगा? चाचा मुस्कुराए। कल से आ जाओ।"}
+      ],
+      "cliff": {"cap": "Kyunki woh jaante the. Gayab ghadi ki tick, usi ladke ki jeb mein chal rahi thi.",
+                "say": "क्योंकि वो जानते थे। ग़ायब घड़ी की टिक, उसी लड़के की जेब में चल रही थी।"},
+      "question": "Aap Usman Chacha hote toh kya karte? Police ya naukri?"
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: Chacha ne chor ko hi naukri de di.",
+                "say": "पिछले पार्ट में: चाचा ने चोर को ही नौकरी दे दी।"},
+      "hook": {"cap": "Chotu ko roz ek hi jagah bithaya jaata. Khaali khoonti ke paas.",
+               "say": "छोटू को रोज़ एक ही जगह बिठाया जाता। ख़ाली खूँटी के पास।"},
+      "scenes": [
+        {"cap": "Chacha kehte, sunna seekh. Har ghadi kuch bolti hai.",
+         "say": "चाचा कहते, सुनना सीख। हर घड़ी कुछ बोलती है।"},
+        {"cap": "Chotu ka dil har din bhaari hota.",
+         "say": "छोटू का दिल हर दिन भारी होता।"},
+        {"cap": "Ek din woh chori wali ghadi lekar johari ke paas gaya.",
+         "say": "एक दिन वो चोरी वाली घड़ी लेकर जौहरी के पास गया।"},
+        {"cap": "Johari ki aankhen phail gayi. 1947 ki Swiss ghadi. Paanch lakh milenge.",
+         "say": "जौहरी की आँखें फैल गईं। उन्नीस सौ सैंतालीस की Swiss घड़ी। पाँच लाख मिलेंगे।"},
+        {"cap": "Ghar par maa ka operation tha. Kharcha: paanch lakh.",
+         "say": "घर पर माँ का ऑपरेशन था। ख़र्चा: पाँच लाख।"}
+      ],
+      "cliff": {"cap": "Ek taraf maa ki jaan. Doosri taraf woh aadmi jisne use chor nahi kaha. Chotu ne kya chuna?",
+                "say": "एक तरफ़ माँ की जान। दूसरी तरफ़ वो आदमी जिसने उसे चोर नहीं कहा। छोटू ने क्या चुना?"},
+      "question": "Chotu ko kya karna chahiye? Aapki raay batao."
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: ghadi paanch lakh ki thi. Maa ke operation ka kharcha bhi paanch lakh.",
+                "say": "पिछले पार्ट में: घड़ी पाँच लाख की थी। माँ के ऑपरेशन का ख़र्चा भी पाँच लाख।"},
+      "hook": {"cap": "Aadhi raat. Chotu chupke se dukaan mein ghusa.",
+               "say": "आधी रात। छोटू चुपके से दुकान में घुसा।"},
+      "scenes": [
+        {"cap": "Ghadi wapas khoonti par taangne.",
+         "say": "घड़ी वापस खूँटी पर टाँगने।"},
+        {"cap": "Andhere se awaaz aayi. Tumhari ghadi 23 din late hai, beta.",
+         "say": "अँधेरे से आवाज़ आई। तुम्हारी घड़ी तेईस दिन लेट है, बेटा।"},
+        {"cap": "Chacha jaag rahe the. Chotu ro pada. Sab bata diya. Maa, operation, paanch lakh.",
+         "say": "चाचा जाग रहे थे। छोटू रो पड़ा। सब बता दिया। माँ, ऑपरेशन, पाँच लाख।"},
+        {"cap": "Chacha der tak chup rahe. Phir bole, is ghadi ko bech de.",
+         "say": "चाचा देर तक चुप रहे। फिर बोले, इस घड़ी को बेच दे।"}
+      ],
+      "cliff": {"cap": "Jo aadmi apni sabse keemti cheez bechne ko bol raha tha, usne ab tak nahi bataya tha. Woh ghadi kiski thi?",
+                "say": "जो आदमी अपनी सबसे क़ीमती चीज़ बेचने को बोल रहा था, उसने अब तक नहीं बताया था। वो घड़ी किसकी थी?"},
+      "question": "Woh ghadi kiski thi? Guess karo."
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: Chacha ne Chotu ko ghadi bechne ko bola.",
+                "say": "पिछले पार्ट में: चाचा ने छोटू को घड़ी बेचने को बोला।"},
+      "hook": {"cap": "Ye mere bete ki ghadi thi.",
+               "say": "ये मेरे बेटे की घड़ी थी।"},
+      "scenes": [
+        {"cap": "Jis din woh gaya, ye bhi ruk gayi. Bees saal se maine ise theek nahi kiya.",
+         "say": "जिस दिन वो गया, ये भी रुक गई। बीस साल से मैंने इसे ठीक नहीं किया।"},
+        {"cap": "Chotu ne ghadi kholi. Chacha ne jo sikhaya tha, wahi kiya.",
+         "say": "छोटू ने घड़ी खोली। चाचा ने जो सिखाया था, वही किया।"},
+        {"cap": "Ek ghante baad dukaan mein teen sau ki jagah teen sau ek awaazein thi.",
+         "say": "एक घंटे बाद दुकान में तीन सौ की जगह तीन सौ एक आवाज़ें थीं।"},
+        {"cap": "Chacha ki aankhon se aansu behne lage.",
+         "say": "चाचा की आँखों से आँसू बहने लगे।"},
+        {"cap": "Agle hafte ghadi biki. Maa ka operation hua. Aur board par naya naam juda: Usman aur Arjun, Ghadisaaz.",
+         "say": "अगले हफ़्ते घड़ी बिकी। माँ का ऑपरेशन हुआ। और बोर्ड पर नया नाम जुड़ा: उस्मान और अर्जुन, घड़ीसाज़।"}
+      ],
+      "moral": {"cap": "Saza ek darwaza band karti hai. Bharosa ek insaan khol deta hai.",
+                "say": "सज़ा एक दरवाज़ा बंद करती है। भरोसा एक इंसान खोल देता है।"},
+      "question": "Kisi ne kabhi aap par aisa bharosa kiya? Comment mein batao."
+    }
+  ]
+}

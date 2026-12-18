@@ -1,0 +1,86 @@
+{
+  "id": "ek-rupaye-ka-hisaab",
+  "title": "Ek Rupaye ka Hisaab",
+  "accent": "#E8B04B",
+  "tags": ["#hindikahani", "#moralstory"],
+  "parts": [
+    {
+      "hook": {"cap": "Surat ke sabse ameer aadmi ko ek chitthi aayi. Likha tha: aap par ek rupaya baaki hai.",
+               "say": "सूरत के सबसे अमीर आदमी को एक चिट्ठी आई। लिखा था: आप पर एक रुपया बाकी है।"},
+      "scenes": [
+        {"cap": "Seth Dhanraj Mehta. 400 crore ka textile business.",
+         "say": "सेठ धनराज मेहता। चार सौ करोड़ का textile business।"},
+        {"cap": "Lifafe mein sirf teen line thi. Ek rupaya. 31 saal. Byaaj ke saath. Neeche naam: Kabir.",
+         "say": "लिफ़ाफ़े में सिर्फ़ तीन लाइन थीं। एक रुपया। इकतीस साल। ब्याज के साथ। नीचे नाम: कबीर।"},
+        {"cap": "Seth hanse. Munim ko bola, is ladke ko ek lakh bhej do.",
+         "say": "सेठ हँसे। मुनीम को बोला, इस लड़के को एक लाख भेज दो।"},
+        {"cap": "Agle din lifafa wapas aaya. Paisa andar, bina chhuye. Peeche likha tha: galat rakam.",
+         "say": "अगले दिन लिफ़ाफ़ा वापस आया। पैसा अंदर, बिना छुए। पीछे लिखा था: ग़लत रक़म।"}
+      ],
+      "cliff": {"cap": "Ek lakh kam pad gaya? Ya rakam paise mein thi hi nahi?",
+                "say": "एक लाख कम पड़ गया? या रक़म पैसे में थी ही नहीं?"},
+      "question": "Aapke hisaab se Kabir ko kitna chahiye? Comment mein guess karo."
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: Seth ne ek lakh bheja. Jawab aaya, galat rakam.",
+                "say": "पिछले पार्ट में: सेठ ने एक लाख भेजा। जवाब आया, ग़लत रक़म।"},
+      "hook": {"cap": "Seth khud us address par pahunche.",
+               "say": "सेठ ख़ुद उस पते पर पहुँचे।"},
+      "scenes": [
+        {"cap": "Ek chhoti si kholi. Darwaze par 19 saal ka ladka. Kabir.",
+         "say": "एक छोटी सी खोली। दरवाज़े पर उन्नीस साल का लड़का। कबीर।"},
+        {"cap": "Mere papa Ramdin, Surat station ke bahar chai bechte the.",
+         "say": "मेरे पापा रामदीन, सूरत स्टेशन के बाहर चाय बेचते थे।"},
+        {"cap": "31 saal pehle ek raat, ek ladka aaya. Jeb khaali, pet khaali. Papa ne chai di, aur ek rupaya.",
+         "say": "इकतीस साल पहले एक रात, एक लड़का आया। जेब ख़ाली, पेट ख़ाली। पापा ने चाय दी, और एक रुपया।"},
+        {"cap": "Seth ka chehra utar gaya. Woh ladka woh khud the.",
+         "say": "सेठ का चेहरा उतर गया। वो लड़का वो ख़ुद थे।"},
+        {"cap": "Papa pichhle mahine chale gaye. Aakhri baat boli: Dhanraj ko bolna, hisaab abhi baaki hai.",
+         "say": "पापा पिछले महीने चले गए। आख़िरी बात बोली: धनराज को बोलना, हिसाब अभी बाकी है।"}
+      ],
+      "cliff": {"cap": "Phir Kabir ne ek purani diary di. Pehla naam: Dhanraj. Aur kul naam the, chaar sau.",
+                "say": "फिर कबीर ने एक पुरानी डायरी दी। पहला नाम: धनराज। और कुल नाम थे, चार सौ।"},
+      "question": "Diary mein 400 naam kyun the? Aapka guess?"
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: Ramdin ki diary mein Seth ka naam pehla tha. Kul 400 naam.",
+                "say": "पिछले पार्ट में: रामदीन की डायरी में सेठ का नाम पहला था। कुल चार सौ नाम।"},
+      "hook": {"cap": "Seth ne panne palte.",
+               "say": "सेठ ने पन्ने पलटे।"},
+      "scenes": [
+        {"cap": "Har naam ke aage ek rupaya, aur ek tareekh.",
+         "say": "हर नाम के आगे एक रुपया, और एक तारीख़।"},
+        {"cap": "Ek naam ke aage likha tha: aaj doctor ban gaya. Ek ke aage: apni dukaan khol li.",
+         "say": "एक नाम के आगे लिखा था: आज डॉक्टर बन गया। एक के आगे: अपनी दुकान खोल ली।"},
+        {"cap": "Kisi ne paisa wapas nahi kiya. Ramdin ne kabhi maanga bhi nahi.",
+         "say": "किसी ने पैसा वापस नहीं किया। रामदीन ने कभी माँगा भी नहीं।"},
+        {"cap": "Seth bole, toh tum mujhse kyun maang rahe ho? Kabir bola, main nahi maang raha. Papa ka niyam hai.",
+         "say": "सेठ बोले, तो तुम मुझसे क्यों माँग रहे हो? कबीर बोला, मैं नहीं माँग रहा। पापा का नियम है।"}
+      ],
+      "cliff": {"cap": "Aakhri panne par ek niyam likha tha. Aur uske neeche khaali jagah, ek naye naam ke liye.",
+                "say": "आख़िरी पन्ने पर एक नियम लिखा था। और उसके नीचे ख़ाली जगह, एक नए नाम के लिए।"},
+      "question": "Aakhri panne par kya likha hoga? Guess karo."
+    },
+    {
+      "recap": {"cap": "Pichhle part mein: diary ke aakhri panne par Ramdin ka niyam tha.",
+                "say": "पिछले पार्ट में: डायरी के आख़िरी पन्ने पर रामदीन का नियम था।"},
+      "hook": {"cap": "Niyam tha: mera rupaya mujhe mat lautana.",
+               "say": "नियम था: मेरा रुपया मुझे मत लौटाना।"},
+      "scenes": [
+        {"cap": "Kisi aise ko de dena jo tumhe kabhi lauta na sake. Aur uska naam is diary mein likh dena.",
+         "say": "किसी ऐसे को दे देना जो तुम्हें कभी लौटा न सके। और उसका नाम इस डायरी में लिख देना।"},
+        {"cap": "Us raat Seth Dhanraj Surat station gaye. 31 saal baad.",
+         "say": "उस रात सेठ धनराज सूरत स्टेशन गए। इकतीस साल बाद।"},
+        {"cap": "Bench par ek ladka baitha tha. Jeb khaali. Bombay ki train ka intezaar.",
+         "say": "बेंच पर एक लड़का बैठा था। जेब ख़ाली। बंबई की ट्रेन का इंतज़ार।"},
+        {"cap": "Seth ne chai mangwayi. Aur ek rupaya uske haath mein rakha.",
+         "say": "सेठ ने चाय मँगवाई। और एक रुपया उसके हाथ में रखा।"},
+        {"cap": "Diary kholi. Naam likha. Number 401.",
+         "say": "डायरी खोली। नाम लिखा। नंबर चार सौ एक।"}
+      ],
+      "moral": {"cap": "Kuch karz paise se nahi chukte. Aage badhaane se chukte hain.",
+                "say": "कुछ क़र्ज़ पैसे से नहीं चुकते। आगे बढ़ाने से चुकते हैं।"},
+      "question": "Aapki zindagi ka Ramdin kaun hai? Unhe tag karo."
+    }
+  ]
+}
